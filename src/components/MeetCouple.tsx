@@ -204,8 +204,18 @@ export function MeetCouple() {
     >
       <style>{MC_CSS}</style>
 
-      <FloralAccent className="mc-float-a absolute left-2 top-20 w-20 h-20 sm:w-28 sm:h-28 text-[color:var(--mc-gold)] opacity-50 pointer-events-none" />
-      <FloralAccent className="mc-float-b absolute right-2 bottom-24 w-20 h-20 sm:w-28 sm:h-28 text-[color:var(--mc-rose)] opacity-40 pointer-events-none" />
+      <img
+        src="/images/floral-bouquet.png"
+        alt=""
+        aria-hidden="true"
+        className="mc-float-a absolute -left-6 sm:left-2 top-24 w-28 sm:w-40 opacity-85 pointer-events-none select-none drop-shadow-sm"
+      />
+      <img
+        src="/images/floral-bouquet.png"
+        alt=""
+        aria-hidden="true"
+        className="mc-float-b absolute -right-6 sm:right-2 bottom-24 w-28 sm:w-40 opacity-85 -scale-x-100 pointer-events-none select-none drop-shadow-sm"
+      />
 
       <p className="mc-script text-3xl sm:text-4xl text-[color:var(--mc-rose)] leading-none">
         Getting to Know Us
