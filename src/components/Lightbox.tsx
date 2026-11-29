@@ -12,20 +12,59 @@ interface LightboxProps {
 export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
   const [index, setIndex] = useState(initialIndex);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const touchStartX = useRef<number | null>(null);
 
   const prev = () => setIndex((i) => (i - 1 + images.length) % images.length);
   const next = () => setIndex((i) => (i + 1) % images.length);
 
+  // Focus trap and keyboard controls
   useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const focusableElements = dialog.querySelectorAll<HTMLElement>(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+    );
+    const firstElement = focusableElements[0];
+    const lastElement = focusableElements[focusableElements.length - 1];
+
+    firstElement?.focus();
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      if (e.key === "ArrowLeft") setIndex((i) => (i - 1 + images.length) % images.length);
-      if (e.key === "ArrowRight") setIndex((i) => (i + 1) % images.length);
+      if (e.key === "ArrowLeft") prev();
+      if (e.key === "ArrowRight") next();
+      if (e.key === "Tab") {
+        if (e.shiftKey && document.activeElement === firstElement) {
+          e.preventDefault();
+          lastElement?.focus();
+        } else if (!e.shiftKey && document.activeElement === lastElement) {
+          e.preventDefault();
+          firstElement?.focus();
+        }
+      }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [images.length, onClose]);
+
+  // Touch swipe handling
+  const onTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null) return;
+    const diff = e.changedTouches[0].clientX - touchStartX.current;
+    touchStartX.current = null;
+    if (diff > 45) {
+      prev();
+    } else if (diff < -45) {
+      next();
+    }
+  };
 
   const current = images[index];
 
@@ -35,14 +74,16 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
       role="dialog"
       aria-modal="true"
       aria-label="Photo Lightbox"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-maroon-deep/80 backdrop-blur-md p-4 sm:p-8"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-maroon-deep/80 backdrop-blur-md p-4 sm:p-8 animate-fadeIn"
       onClick={onClose}
     >
       <div
         className="relative max-w-4xl max-h-[90vh] flex flex-col items-center bg-surface border border-antique-gold/50 rounded-2xl p-4 shadow-4"
         onClick={(e) => e.stopPropagation()}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
       >
-        {/* Controls */}
+        {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
@@ -52,6 +93,7 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
           <X className="w-5 h-5" />
         </button>
 
+        {/* Previous Button */}
         <button
           type="button"
           onClick={prev}
@@ -61,6 +103,7 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
           <ChevronLeft className="w-6 h-6" />
         </button>
 
+        {/* Next Button */}
         <button
           type="button"
           onClick={next}
@@ -75,7 +118,7 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
           <img
             src={current.src}
             alt={current.alt}
-            className="w-full h-full object-contain max-h-[70vh] rounded-xl"
+            className="w-full h-full object-contain max-h-[70vh] rounded-xl transition-opacity duration-300"
           />
         </div>
 
