@@ -161,7 +161,13 @@ const HERO_CSS = `
 
 function Mandala({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 400 400" className={className} aria-hidden="true" fill="none" stroke="currentColor">
+    <svg
+      viewBox="0 0 400 400"
+      className={className}
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+    >
       <circle cx="200" cy="200" r="190" strokeWidth="0.8" strokeDasharray="2 6" />
       <circle cx="200" cy="200" r="160" strokeWidth="0.8" />
       <circle cx="200" cy="200" r="110" strokeWidth="0.8" strokeDasharray="1 5" />
@@ -178,7 +184,14 @@ function Mandala({ className = "" }: { className?: string }) {
 
 function CornerFlourish({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 120 120" className={className} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.2">
+    <svg
+      viewBox="0 0 120 120"
+      className={className}
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.2"
+    >
       <path d="M4 116 V40 Q4 4 40 4 H116" />
       <path d="M14 116 V46 Q14 14 46 14 H116" strokeOpacity="0.5" />
       <circle cx="40" cy="40" r="5" fill="currentColor" stroke="none" />
@@ -190,7 +203,10 @@ function CornerFlourish({ className = "" }: { className?: string }) {
 
 function DiyaDivider() {
   return (
-    <div className="flex items-center justify-center gap-3 text-[color:var(--hero-gold)]" aria-hidden="true">
+    <div
+      className="flex items-center justify-center gap-3 text-[color:var(--hero-gold)]"
+      aria-hidden="true"
+    >
       <span className="h-px w-14 sm:w-24 bg-gradient-to-r from-transparent to-current" />
       <svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor">
         <path d="M14 2c2 3 3 5 0 8-3-3-2-5 0-8Z" />
@@ -244,7 +260,7 @@ export function HeroCover({ onTapMagic }: HeroCoverProps) {
         delay: -Math.random() * 14,
         hue: Math.random() > 0.5 ? "rose" : "marigold",
       })),
-    [petalCount]
+    [petalCount],
   );
 
   /* Pause video when off-screen */
@@ -253,10 +269,10 @@ export function HeroCover({ onTapMagic }: HeroCoverProps) {
     if (!video || !("IntersectionObserver" in window)) return;
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !reducedMotion) video.play().catch(() => { });
+        if (entry.isIntersecting && !reducedMotion) video.play().catch(() => {});
         else video.pause();
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     );
     io.observe(video);
     return () => io.disconnect();
@@ -279,13 +295,23 @@ export function HeroCover({ onTapMagic }: HeroCoverProps) {
         opacity: 0.1,
         y: 80,
         ease: "none",
-        scrollTrigger: { trigger: rootRef.current, start: "top top", end: "bottom top", scrub: true },
+        scrollTrigger: {
+          trigger: rootRef.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+        },
       });
 
       gsap.to(bgRef.current, {
         yPercent: 20,
         ease: "none",
-        scrollTrigger: { trigger: rootRef.current, start: "top top", end: "bottom top", scrub: true },
+        scrollTrigger: {
+          trigger: rootRef.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+        },
       });
     }, rootRef);
 
@@ -352,7 +378,9 @@ export function HeroCover({ onTapMagic }: HeroCoverProps) {
 
       {/* ===== Top: blessing ===== */}
       <div className="hero-rise relative z-10 pt-6 sm:pt-8 flex flex-col items-center gap-1">
-        <p className="hero-deva text-lg sm:text-2xl text-[color:var(--hero-maroon)]">॥ श्री गणेशाय नमः ॥</p>
+        <p className="hero-deva text-lg sm:text-2xl text-[color:var(--hero-maroon)]">
+          ॥ श्री गणेशाय नमः ॥
+        </p>
         <p className="font-body text-[11px] sm:text-xs uppercase tracking-[0.35em] text-[color:var(--hero-gold-deep)] font-medium">
           With the blessings of the Almighty
         </p>
@@ -396,8 +424,12 @@ export function HeroCover({ onTapMagic }: HeroCoverProps) {
               </p>
             </div>
             <div className="hero-date-badge">
-              <span className="font-display text-4xl sm:text-5xl font-semibold leading-none">{dateParts.day}</span>
-              <span className="font-body text-[10px] sm:text-xs tracking-[0.3em] mt-1">{dateParts.month}</span>
+              <span className="font-display text-4xl sm:text-5xl font-semibold leading-none">
+                {dateParts.day}
+              </span>
+              <span className="font-body text-[10px] sm:text-xs tracking-[0.3em] mt-1">
+                {dateParts.month}
+              </span>
             </div>
             <div className="text-left">
               <p className="font-display text-3xl sm:text-4xl text-[color:var(--hero-maroon)] leading-none">
@@ -418,13 +450,19 @@ export function HeroCover({ onTapMagic }: HeroCoverProps) {
           {/* Countdown */}
           <div className="hero-rise mt-6">
             {countdown.done ? (
-              <p className="hero-script text-4xl text-[color:var(--hero-rose)]">Today is the day!</p>
+              <p className="hero-script text-4xl text-[color:var(--hero-rose)]">
+                Today is the day!
+              </p>
             ) : (
               <>
                 <p className="sr-only">
-                  {countdown.days} days, {countdown.hours} hours and {countdown.minutes} minutes until the wedding.
+                  {countdown.days} days, {countdown.hours} hours and {countdown.minutes} minutes
+                  until the wedding.
                 </p>
-                <div className="flex items-stretch justify-center gap-2 sm:gap-3" aria-hidden="true">
+                <div
+                  className="flex items-stretch justify-center gap-2 sm:gap-3"
+                  aria-hidden="true"
+                >
                   {units.map((u) => (
                     <div key={u.label} className="hero-count-box">
                       <span className="font-display text-2xl sm:text-3xl font-semibold leading-none">
