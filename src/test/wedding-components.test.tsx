@@ -30,4 +30,3 @@ describe("Wedding components & data validation", () => {
     });
   });
 });
-
