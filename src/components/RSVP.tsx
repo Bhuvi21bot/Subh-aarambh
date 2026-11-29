@@ -1,6 +1,6 @@
 // src/components/RSVP.tsx
 import React, { useState } from "react";
-import { Check, Sparkles } from "lucide-react";
+import { Check } from "lucide-react";
 import { weddingData } from "@/data/weddingData";
 
 export function RSVP() {
@@ -23,7 +23,8 @@ export function RSVP() {
   const functionsList = ["Haldi", "Mehndi", "Sangeet", "Wedding", "Reception"];
 
   const toggleFunction = (fn: string) => {
-    setSelectedFunctions((prev) =>
+    setSelectedFunctions(
+      (prev) => (prev.includes(fn) ? prev.filter((item) => item !== fn) : [...prev, fn]),
       prev.includes(fn) ? prev.filter((item) => item !== fn) : [...prev, fn],
     );
   };
@@ -47,9 +48,11 @@ export function RSVP() {
     const payload = {
       attending,
       name,
+      name: name.trim(),
       guests,
       countryCode,
       mobile,
+      mobile: mobile.trim(),
       functions: attending ? selectedFunctions : [],
       date: new Date().toISOString(),
     };
@@ -59,6 +62,7 @@ export function RSVP() {
       localStorage.setItem("wedding_rsvp", JSON.stringify(payload));
     } catch {
       // ignore
+      /* ignore storage errors */
     }
 
     // Optional remote endpoint call
@@ -105,13 +109,13 @@ export function RSVP() {
 
       <div className="bg-surface border border-border shadow-2 rounded-2xl p-6 sm:p-10 paper-texture text-left max-w-xl mx-auto">
         {!isSubmitted ? (
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-6" noValidate>
             {/* Attendance Toggle */}
             <div className="flex flex-col sm:flex-row gap-3">
               <button
                 type="button"
                 onClick={() => setAttending(true)}
-                className={`flex-1 py-3 px-4 rounded-xl border text-xs sm:text-sm font-body font-medium transition-all ${
+                className={`flex-1 py-3 px-4 rounded-xl border text-xs sm:text-sm font-body font-medium transition-all focus-visible:outline-2 focus-visible:outline-antique-gold ${
                   attending
                     ? "bg-maroon text-bg border-antique-gold shadow-1"
                     : "bg-surface text-text-muted border-border hover:bg-champagne/30"
@@ -122,7 +126,7 @@ export function RSVP() {
               <button
                 type="button"
                 onClick={() => setAttending(false)}
-                className={`flex-1 py-3 px-4 rounded-xl border text-xs sm:text-sm font-body font-medium transition-all ${
+                className={`flex-1 py-3 px-4 rounded-xl border text-xs sm:text-sm font-body font-medium transition-all focus-visible:outline-2 focus-visible:outline-antique-gold ${
                   !attending
                     ? "bg-maroon text-bg border-antique-gold shadow-1"
                     : "bg-surface text-text-muted border-border hover:bg-champagne/30"
@@ -146,7 +150,8 @@ export function RSVP() {
                         key={fn}
                         type="button"
                         onClick={() => toggleFunction(fn)}
-                        className={`px-3 py-1.5 rounded-full text-xs font-body transition-colors ${
+                        aria-pressed={isSelected}
+                        className={`px-3 py-1.5 rounded-full text-xs font-body transition-colors focus-visible:outline-2 focus-visible:outline-antique-gold ${
                           isSelected
                             ? "bg-champagne border border-antique-gold text-maroon-deep font-semibold"
                             : "bg-surface border border-border text-text-muted hover:bg-champagne/20"
@@ -172,6 +177,7 @@ export function RSVP() {
                 id="rsvp-name"
                 type="text"
                 required
+                aria-required="true"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Full Name"
@@ -189,6 +195,7 @@ export function RSVP() {
                   type="button"
                   onClick={() => setGuests((g) => Math.max(1, g - 1))}
                   className="w-9 h-9 rounded-full border border-border bg-surface text-maroon font-bold flex items-center justify-center hover:bg-champagne/30"
+                  className="w-9 h-9 rounded-full border border-border bg-surface text-maroon font-bold flex items-center justify-center hover:bg-champagne/30 focus-visible:outline-2 focus-visible:outline-antique-gold"
                   aria-label="Decrease guests"
                 >
                   −
@@ -200,6 +207,7 @@ export function RSVP() {
                   type="button"
                   onClick={() => setGuests((g) => Math.min(10, g + 1))}
                   className="w-9 h-9 rounded-full border border-border bg-surface text-maroon font-bold flex items-center justify-center hover:bg-champagne/30"
+                  className="w-9 h-9 rounded-full border border-border bg-surface text-maroon font-bold flex items-center justify-center hover:bg-champagne/30 focus-visible:outline-2 focus-visible:outline-antique-gold"
                   aria-label="Increase guests"
                 >
                   +
@@ -213,7 +221,8 @@ export function RSVP() {
                 htmlFor="rsvp-mobile"
                 className="block font-body text-xs uppercase tracking-wider text-text-muted mb-1 font-medium"
               >
-                Mobile Number (optional)
+                Mobile Number (optional) Mobile Number{" "}
+                <span className="text-text-muted text-[11px]">(optional)</span>
               </label>
               <div className="flex gap-2">
                 <select
@@ -221,12 +230,14 @@ export function RSVP() {
                   onChange={(e) => setCountryCode(e.target.value)}
                   className="px-3 py-2.5 rounded-xl border border-border bg-bg text-text text-sm focus:border-antique-gold focus:outline-none"
                   aria-label="Country code"
+                  aria-label="Country calling code"
                 >
                   <option value="+91">+91 (IN)</option>
                   <option value="+1">+1 (US)</option>
                   <option value="+44">+44 (UK)</option>
                   <option value="+971">+971 (UAE)</option>
                   <option value="+61">+61 (AU)</option>
+                  <option value="+65">+65 (SG)</option>
                 </select>
                 <input
                   id="rsvp-mobile"
@@ -240,11 +251,17 @@ export function RSVP() {
             </div>
 
             {errorMessage && <p className="text-xs text-destructive font-body">{errorMessage}</p>}
+            {errorMessage && (
+              <p className="text-xs text-destructive font-body" role="alert">
+                {errorMessage}
+              </p>
+            )}
 
             <button
               type="submit"
               disabled={isLoading}
               className="w-full py-3 rounded-full bg-maroon text-bg font-body text-xs sm:text-sm uppercase tracking-wider font-medium shadow-2 hover:bg-maroon-deep transition-all flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-antique-gold"
+              className="w-full py-3 rounded-full bg-maroon text-bg font-body text-xs sm:text-sm uppercase tracking-wider font-medium shadow-2 hover:bg-maroon-deep transition-all flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-antique-gold disabled:opacity-50"
             >
               {isLoading ? "Submitting…" : "Send RSVP"}
             </button>
@@ -265,6 +282,7 @@ export function RSVP() {
               type="button"
               onClick={() => setIsSubmitted(false)}
               className="mt-6 text-xs uppercase tracking-wider text-maroon font-semibold underline underline-offset-4 hover:text-maroon-deep"
+              className="mt-6 text-xs uppercase tracking-wider text-maroon font-semibold underline underline-offset-4 hover:text-maroon-deep focus-visible:outline-2 focus-visible:outline-antique-gold"
             >
               Edit my response
             </button>
