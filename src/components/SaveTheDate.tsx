@@ -79,11 +79,15 @@ const STD_CSS = `
 .std-body   { font-family: "Poppins", sans-serif; }
 
 .std-band {
-  position: relative; padding: 84px 16px 96px; color: var(--std-ivory);
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(168,72,90,.55), rgba(168,72,90,0) 60%),
-    radial-gradient(rgba(240,213,138,.18) 1px, transparent 1px) 0 0 / 22px 22px,
-    linear-gradient(180deg, #7a2438 0%, #6b1f33 55%, #4a1422 100%);
+  position: relative; padding: 88px 16px 100px; color: var(--std-ivory);
+  background-color: #6b1f33;
+  background-image:
+    linear-gradient(180deg, rgba(74, 20, 34, 0.35) 0%, rgba(107, 31, 51, 0.25) 50%, rgba(74, 20, 34, 0.45) 100%),
+    url('/images/velvet-maroon-texture.jpg');
+  background-size: auto;
+  background-repeat: repeat;
+  background-position: top left;
+  filter: drop-shadow(0 6px 12px rgba(50, 15, 20, 0.28));
 }
 .std-gold-text {
   font-family: "Playfair Display", serif; font-weight: 700;

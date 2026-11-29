@@ -138,6 +138,30 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 24px;
+    scrollbar-width: thin;
+    scrollbar-color: #8b3a4b #f3e7d3;
+  }
+
+  /* Royal custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: linear-gradient(180deg, #faf8f5 0%, #f3e7d3 50%, #faf8f5 100%);
+    border-left: 1px solid #e7d9c8;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #c9a24a 0%, #8b3a4b 45%, #6b1f33 100%);
+    border-radius: 999px;
+    border: 2px solid #f3e7d3;
+    transition: background 0.3s ease, border-color 0.3s ease;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #d9b96a 0%, #a63f5a 50%, #6b1f33 100%);
+    border-color: #fffdf8;
   }
 
   body {
@@ -173,12 +197,12 @@
   overflow: clip;
   color: var(--color-text);
   min-height: 100vh;
-  /* Damask pattern background — tile the uploaded floral damask at low opacity */
+  /* Crisp tiled damask pattern background */
   background-color: #faf8f5;
   background-image: url("/images/wedding-bg-pattern.jpg");
-  background-size: 340px 340px;
+  background-size: auto;
   background-repeat: repeat;
-  background-attachment: fixed;
+  background-position: top left;
 }
 
 /* Gold foil gradient text utility */

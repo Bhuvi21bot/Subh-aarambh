@@ -4,15 +4,12 @@ import { useEffect, useState } from "react";
 import { weddingData } from "@/data/weddingData";
 import { Loader } from "@/components/Loader";
 import { IntroVideo } from "@/components/IntroVideo";
-import { ScrollProgressBar } from "@/components/ScrollProgressBar";
 import { HeroCover } from "@/components/HeroCover";
 import { Invitation } from "@/components/Invitation";
 import { MeetCouple } from "@/components/MeetCouple";
-import { OurStory } from "@/components/OurStory";
 import { SaveTheDate } from "@/components/SaveTheDate";
 import { PhotoGallery } from "@/components/PhotoGallery";
 import { EventBook } from "@/components/WeddingFunctions/EventBook";
-import { RSVP } from "@/components/RSVP";
 import { Closing } from "@/components/Closing";
 import { Petals } from "@/components/Petals";
 import { MusicToggle } from "@/components/MusicToggle";
@@ -50,15 +47,13 @@ export const Route = createFileRoute("/")({
 const NAV_ITEMS: Array<{ id: string; label: string }> = [
   { id: "invitation", label: "Invitation" },
   { id: "couple", label: "The Couple" },
-  { id: "story", label: "Our Story" },
   { id: "save-the-date", label: "Save the Date" },
   { id: "memories", label: "Memories" },
   { id: "functions", label: "Functions" },
-  { id: "rsvp", label: "RSVP" },
 ];
 
 const PAGE_CSS = `
-.pg-shell { background: #faf8f5; }
+.pg-shell { background-color: transparent; }
 
 .sn-nav { position: fixed; right: 18px; top: 50%; transform: translateY(-50%); display: none; flex-direction: column; gap: 14px; }
 @media (min-width: 1024px) { .sn-nav { display: flex; } }
@@ -193,7 +188,6 @@ function InvitationPage() {
 
       {/* Fixed UI that must stay above content */}
       <div className="relative z-50">
-        <ScrollProgressBar />
         <MusicToggle src={weddingData.music} />
         <SectionNav />
       </div>
@@ -215,24 +209,18 @@ function InvitationPage() {
         {/* 3) Meet the couple */}
         <MeetCouple />
 
-        {/* 4) Our love story (new) */}
-        <OurStory />
-
-        {/* 5) Save the date */}
+        {/* 4) Save the date */}
         <SaveTheDate />
 
-        {/* 6) Photo memories + lightbox */}
+        {/* 5) Photo memories + lightbox */}
         <PhotoGallery />
 
         <BlessingBand />
 
-        {/* 7) Wedding functions (book) */}
+        {/* 6) Wedding functions (book) */}
         <EventBook />
 
-        {/* 8) RSVP (give its root element id="rsvp") */}
-        <RSVP />
-
-        {/* 9) Closing */}
+        {/* 7) Closing */}
         <Closing />
       </main>
     </div>

@@ -28,24 +28,29 @@ const INV_CSS = `
 /* Whole scroll casts one soft shadow (outside the clipped paper) */
 .inv-wrap { position: relative; filter: drop-shadow(0 26px 26px rgba(50,20,15,.28)); }
 
-/* Rollers */
+/* Rollers — realistic 3D antique-gold & turned-wood cylindrical scroll rods */
 .inv-roll {
-  position: relative; z-index: 4; height: 34px; border-radius: 17px;
+  position: relative; z-index: 4; height: 38px; border-radius: 19px;
   background:
-    linear-gradient(180deg, rgba(255,255,255,.65) 0%, rgba(255,255,255,0) 40%),
-    linear-gradient(180deg, #fff3d6 0%, #ecd6a4 38%, #c9a24a 70%, #8a6508 100%);
-  box-shadow: inset 0 -3px 6px rgba(90,50,10,.35), 0 8px 14px -8px rgba(70,20,25,.55);
+    linear-gradient(180deg, rgba(255,255,255,.72) 0%, rgba(255,255,255,0) 32%),
+    linear-gradient(180deg, #fff7df 0%, #ebd197 26%, #c9a24a 58%, #825b0a 86%, #543703 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255,255,255,.65),
+    inset 0 -4px 8px rgba(60,32,4,.55),
+    0 12px 22px -10px rgba(55,15,20,.6);
 }
 .inv-roll::before, .inv-roll::after {
-  content: ""; position: absolute; top: -6px; width: 26px; height: 46px; border-radius: 13px;
-  background: radial-gradient(circle at 35% 30%, #f6e6b8 0%, #c9a24a 45%, #7a5806 100%);
-  box-shadow: 0 4px 8px -3px rgba(0,0,0,.5);
+  content: ""; position: absolute; top: -7px; width: 30px; height: 52px; border-radius: 14px;
+  background:
+    radial-gradient(circle at 32% 28%, #fff3cf 0%, #d4af53 38%, #825b0a 75%, #4a2f02 100%);
+  border: 1px solid rgba(255,240,195,.5);
+  box-shadow: inset 0 -3px 6px rgba(40,20,0,.5), 0 6px 12px -4px rgba(0,0,0,.55);
 }
-.inv-roll::before { left: -14px; }
-.inv-roll::after  { right: -14px; }
+.inv-roll::before { left: -16px; }
+.inv-roll::after  { right: -16px; }
 .inv-roll-band {
-  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: .5;
-  background: repeating-linear-gradient(90deg, transparent 0 22px, rgba(138,101,8,.25) 22px 23px);
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: .55;
+  background: repeating-linear-gradient(90deg, transparent 0 20px, rgba(110,75,5,.28) 20px 21px, rgba(255,248,220,.35) 21px 22px);
 }
 
 /* Paper */
@@ -140,7 +145,7 @@ export function Invitation() {
             trigger: wrapRef.current,
             start: "top 80%",
             end: "top 8%",
-            scrub: 0.9,
+            scrub: 1.2,
             invalidateOnRefresh: true,
           },
         })
@@ -204,25 +209,41 @@ export function Invitation() {
 
         <div className="inv-paperwrap">
           <div ref={paperRef} className="inv-paper text-center">
-            <CornerOrnament
-              position="top-left"
-              className="absolute top-6 left-4 w-10 h-10 sm:w-14 sm:h-14 text-[color:var(--inv-gold)]"
+            {/* Watercolor floral corners — oriented to hug each corner */}
+            <img
+              src="/images/floral-corner.png"
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute top-0 left-0 w-24 sm:w-36 opacity-85 -scale-y-100"
             />
-            <CornerOrnament
-              position="top-right"
-              className="absolute top-6 right-4 w-10 h-10 sm:w-14 sm:h-14 text-[color:var(--inv-gold)]"
+            <img
+              src="/images/floral-corner.png"
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute top-0 right-0 w-24 sm:w-36 opacity-85 -scale-x-100 -scale-y-100"
             />
-            <CornerOrnament
-              position="bottom-left"
-              className="absolute bottom-6 left-4 w-10 h-10 sm:w-14 sm:h-14 text-[color:var(--inv-gold)]"
+            <img
+              src="/images/floral-corner.png"
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute bottom-0 left-0 w-24 sm:w-36 opacity-85"
             />
-            <CornerOrnament
-              position="bottom-right"
-              className="absolute bottom-6 right-4 w-10 h-10 sm:w-14 sm:h-14 text-[color:var(--inv-gold)]"
+            <img
+              src="/images/floral-corner.png"
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute bottom-0 right-0 w-24 sm:w-36 opacity-85 -scale-x-100"
             />
             <MandalaOrnament className="inv-halo" />
 
             <div className="relative">
+              {/* Top floral garland swag */}
+              <img
+                src="/images/floral-garland.png"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none select-none mx-auto -mt-4 mb-2 w-56 sm:w-80 opacity-95 drop-shadow-sm"
+              />
               <div className="inv-emblem flex justify-center will-change-transform">
                 <GaneshaOrnament className="w-20 h-20 sm:w-24 sm:h-24 text-[color:var(--inv-gold-deep)]" />
               </div>
