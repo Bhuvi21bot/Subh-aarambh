@@ -1,5 +1,5 @@
 // src/components/WeddingFunctions/EventBook.tsx
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Calendar, MapPin, ChevronLeft, ChevronRight, BookOpen } from "lucide-react";
 import { weddingData, WeddingEvent } from "@/data/weddingData";
 import { GaneshaOrnament, OrnamentalDivider } from "../Ornaments";
@@ -7,6 +7,7 @@ import { GaneshaOrnament, OrnamentalDivider } from "../Ornaments";
 export function EventBook() {
   const [isOpen, setIsOpen] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const touchStartX = useRef<number | null>(null);
 
   const events = weddingData.events;
   const currentEvent = events[currentIndex];
@@ -24,6 +25,35 @@ export function EventBook() {
       setCurrentIndex((prev) => prev - 1);
     } else {
       setIsOpen(false);
+    }
+  };
+
+  // Keyboard navigation
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsOpen(false);
+      if (e.key === "ArrowRight") handleNext();
+      if (e.key === "ArrowLeft") handlePrev();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, currentIndex, events.length]);
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null) return;
+    const diff = e.changedTouches[0].clientX - touchStartX.current;
+    touchStartX.current = null;
+    if (diff > 50) {
+      handlePrev();
+    } else if (diff < -50) {
+      handleNext();
     }
   };
 
@@ -57,8 +87,12 @@ export function EventBook() {
         We would love to see you at each auspicious celebration.
       </p>
 
-      {/* Book Experience Container */}
-      <div className="relative max-w-2xl mx-auto bg-surface border border-border rounded-2xl shadow-2 p-6 sm:p-10 paper-texture">
+      {/* Book Experience Container with 3D Perspective */}
+      <div
+        className="book-scene relative max-w-2xl mx-auto bg-surface border border-border rounded-2xl shadow-2 p-6 sm:p-10 paper-texture [perspective:1400px]"
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+      >
         {!isOpen ? (
           /* Closed Cover */
           <div className="flex flex-col items-center py-8">

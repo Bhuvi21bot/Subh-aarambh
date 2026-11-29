@@ -1,14 +1,23 @@
 // src/components/SaveTheDate.tsx
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { weddingData } from "@/data/weddingData";
 import { useCountdown } from "@/hooks/useCountdown";
 import { WaxSealOrnament, OrnamentalDivider } from "./Ornaments";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 export function SaveTheDate() {
   const [revealed, setRevealed] = useState(false);
   const countdown = useCountdown(weddingData.weddingDate);
   const sealRef = useRef<HTMLButtonElement>(null);
   const startY = useRef<number | null>(null);
+  const reducedMotion = useReducedMotion();
+
+  // Instant reveal if reduced motion is requested
+  useEffect(() => {
+    if (reducedMotion) {
+      setRevealed(true);
+    }
+  }, [reducedMotion]);
 
   const onPointerDown = (e: React.PointerEvent) => {
     startY.current = e.clientY;
@@ -18,7 +27,8 @@ export function SaveTheDate() {
   const onPointerMove = (e: React.PointerEvent) => {
     if (startY.current === null || !sealRef.current) return;
     const dy = Math.max(0, e.clientY - startY.current);
-    const resisted = dy * 0.55;
+    // Rubber-band resistance
+    const resisted = dy * 0.6;
     sealRef.current.style.transform = `translate3d(0, ${resisted}px, 0)`;
   };
 
@@ -26,14 +36,14 @@ export function SaveTheDate() {
     if (startY.current === null || !sealRef.current) return;
     const dy = e.clientY - startY.current;
     startY.current = null;
-    if (dy > 100) {
+    if (dy > 120) {
       setRevealed(true);
     } else {
       sealRef.current.style.transform = "translate3d(0, 0, 0)";
-      sealRef.current.style.transition = "transform 0.4s ease-out";
+      sealRef.current.style.transition = "transform 0.5s cubic-bezier(0.25, 1, 0.5, 1)";
       setTimeout(() => {
         if (sealRef.current) sealRef.current.style.transition = "";
-      }, 400);
+      }, 500);
     }
   };
 
@@ -65,11 +75,11 @@ export function SaveTheDate() {
       </p>
 
       {/* Hanging seal interactive area */}
-      <div className="relative min-h-[300px] flex flex-col items-center justify-center p-6 bg-surface border border-border shadow-2 rounded-2xl paper-texture overflow-hidden">
+      <div className="relative min-h-[320px] flex flex-col items-center justify-center p-6 bg-surface border border-border shadow-2 rounded-2xl paper-texture overflow-hidden">
         {!revealed ? (
           <div className="flex flex-col items-center py-6">
             {/* Hanging Ribbon */}
-            <div className="w-1.5 h-16 bg-gradient-to-b from-antique-gold via-antique-gold/80 to-maroon rounded-full mb-1" />
+            <div className="w-1.5 h-16 bg-gradient-to-b from-antique-gold via-antique-gold/80 to-maroon rounded-full mb-1 shadow-sm" />
 
             {/* Draggable Wax Seal Button */}
             <button
@@ -92,7 +102,7 @@ export function SaveTheDate() {
             </p>
           </div>
         ) : (
-          <div className="flex flex-col items-center py-4 w-full animate-fadeIn">
+          <div className="flex flex-col items-center py-4 w-full animate-fadeIn transition-opacity duration-700">
             <span className="font-body text-xs uppercase tracking-widest text-antique-gold font-medium">
               We're Getting Married
             </span>
@@ -105,7 +115,7 @@ export function SaveTheDate() {
 
             <OrnamentalDivider className="my-4" />
 
-            {/* Countdown Grid */}
+            {/* Countdown Grid with Ornate Flip Box styling */}
             <div className="grid grid-cols-4 gap-2 sm:gap-4 w-full max-w-md mt-2" aria-live="off">
               {[
                 { label: "Days", val: countdown.days },
@@ -115,9 +125,9 @@ export function SaveTheDate() {
               ].map((item) => (
                 <div
                   key={item.label}
-                  className="flex flex-col items-center justify-center p-3 rounded-xl border border-antique-gold/40 bg-champagne/20 shadow-1"
+                  className="flex flex-col items-center justify-center p-3 rounded-xl border border-antique-gold/40 bg-champagne/20 shadow-1 transition-transform"
                 >
-                  <span className="font-display text-2xl sm:text-4xl font-semibold text-maroon-deep">
+                  <span className="font-display text-2xl sm:text-4xl font-semibold text-maroon-deep tabular-nums">
                     {String(item.val).padStart(2, "0")}
                   </span>
                   <span className="font-body text-[10px] sm:text-xs uppercase tracking-wider text-text-muted mt-0.5">
@@ -127,9 +137,11 @@ export function SaveTheDate() {
               ))}
             </div>
 
-            {/* Visually hidden text summary for screen readers */}
-            <span className="sr-only">
-              {`${countdown.days} days, ${countdown.hours} hours, ${countdown.minutes} minutes remaining until the wedding.`}
+            {/* Accessible screen reader live summary */}
+            <span className="sr-only" role="status">
+              {countdown.done
+                ? "The wedding celebration is today!"
+                : `${countdown.days} days, ${countdown.hours} hours, and ${countdown.minutes} minutes remaining.`}
             </span>
           </div>
         )}

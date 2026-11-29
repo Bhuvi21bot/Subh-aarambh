@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { weddingData } from "@/data/weddingData";
 import { Loader } from "@/components/Loader";
+import { ScrollProgressBar } from "@/components/ScrollProgressBar";
 import { HeroCover } from "@/components/HeroCover";
 import { Invitation } from "@/components/Invitation";
 import { MeetCouple } from "@/components/MeetCouple";
@@ -48,6 +49,9 @@ function InvitationPage() {
 
   return (
     <div className="invite-page relative selection:bg-champagne selection:text-maroon">
+      {/* Thin gold scroll progress bar at the top */}
+      <ScrollProgressBar />
+
       {/* 0) Loader with 0->100% counter and asset preloading */}
       {!loadingComplete && <Loader onComplete={() => setLoadingComplete(true)} />}
 
