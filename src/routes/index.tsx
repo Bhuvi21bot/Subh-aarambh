@@ -1,12 +1,14 @@
 // src/routes/index.tsx
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { weddingData } from "@/data/weddingData";
 import { Loader } from "@/components/Loader";
+import { IntroVideo } from "@/components/IntroVideo";
 import { ScrollProgressBar } from "@/components/ScrollProgressBar";
 import { HeroCover } from "@/components/HeroCover";
 import { Invitation } from "@/components/Invitation";
 import { MeetCouple } from "@/components/MeetCouple";
+import { OurStory } from "@/components/OurStory";
 import { SaveTheDate } from "@/components/SaveTheDate";
 import { PhotoGallery } from "@/components/PhotoGallery";
 import { EventBook } from "@/components/WeddingFunctions/EventBook";
@@ -16,78 +18,223 @@ import { Petals } from "@/components/Petals";
 import { MusicToggle } from "@/components/MusicToggle";
 import { useLenis } from "@/hooks/useLenis";
 
+const TITLE = `Shubh Aarambh | ${weddingData.couple.groom.name} & ${weddingData.couple.bride.name}`;
+const DESCRIPTION = `Join ${weddingData.couple.groom.name} and ${weddingData.couple.bride.name} for a royal Indian wedding celebration at ${weddingData.venue}.`;
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      {
-        title: `Shubh Aarambh | ${weddingData.couple.groom.name} & ${weddingData.couple.bride.name}`,
-      },
-      {
-        name: "description",
-        content: `Join ${weddingData.couple.groom.name} and ${weddingData.couple.bride.name} for a royal Indian wedding celebration in Jaisalmer.`,
-      },
-      {
-        property: "og:title",
-        content: `Shubh Aarambh | ${weddingData.couple.groom.name} & ${weddingData.couple.bride.name}`,
-      },
-      {
-        property: "og:description",
-        content: "A royal wedding invitation in Jaisalmer.",
-      },
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: TITLE },
+      { name: "twitter:description", content: DESCRIPTION },
+      { name: "theme-color", content: "#6B1F33" },
       { name: "color-scheme", content: "light" },
+    ],
+    links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
     ],
   }),
   component: InvitationPage,
 });
 
-function InvitationPage() {
-  const [loadingComplete, setLoadingComplete] = useState(false);
+/* ------------------------------------------------------------------ */
+/* Page-level extras (kept in this file)                               */
+/* ------------------------------------------------------------------ */
 
-  // Initialize smooth scroll via Lenis synced with GSAP
-  useLenis(loadingComplete);
+const NAV_ITEMS: Array<{ id: string; label: string }> = [
+  { id: "invitation", label: "Invitation" },
+  { id: "couple", label: "The Couple" },
+  { id: "story", label: "Our Story" },
+  { id: "save-the-date", label: "Save the Date" },
+  { id: "memories", label: "Memories" },
+  { id: "functions", label: "Functions" },
+  { id: "rsvp", label: "RSVP" },
+];
+
+const PAGE_CSS = `
+.pg-shell { background: #faf8f5; }
+
+.sn-nav { position: fixed; right: 18px; top: 50%; transform: translateY(-50%); display: none; flex-direction: column; gap: 14px; }
+@media (min-width: 1024px) { .sn-nav { display: flex; } }
+.sn-btn { position: relative; display: block; width: 12px; height: 12px; padding: 0; border-radius: 999px; cursor: pointer;
+  background: rgba(201,162,74,.35); border: 1.5px solid #c9a24a; transition: transform 300ms ease, background 300ms ease; }
+.sn-btn:hover { transform: scale(1.3); }
+.sn-btn[aria-current="true"] { background: #6b1f33; transform: scale(1.35); }
+.sn-btn:focus-visible { outline: 2px solid #8a6508; outline-offset: 3px; }
+.sn-btn span { position: absolute; right: 26px; top: 50%; transform: translateY(-50%) translateX(6px); white-space: nowrap; opacity: 0; pointer-events: none;
+  padding: 3px 12px; border-radius: 999px; font: 500 11px/1.4 "Poppins", sans-serif; letter-spacing: .12em; color: #fffdf8; background: #6b1f33;
+  border: 1px solid #c9a24a; transition: all 250ms ease; }
+.sn-btn:hover span, .sn-btn:focus-visible span { opacity: 1; transform: translateY(-50%); }
+
+.bb-band { overflow: hidden; padding: 14px 0; color: #fffdf8; border-block: 1.5px solid #c9a24a;
+  background: linear-gradient(90deg, #6b1f33, #8b3a4b 50%, #6b1f33); box-shadow: 0 10px 24px -14px rgba(114,16,34,.7); }
+.bb-track { display: flex; width: max-content; animation: bb-scroll 38s linear infinite; }
+.bb-band:hover .bb-track { animation-play-state: paused; }
+.bb-item { display: inline-flex; align-items: center; gap: 22px; padding-right: 22px; white-space: nowrap;
+  font-family: "Cormorant Garamond", serif; font-size: 22px; letter-spacing: .08em; }
+.bb-item b { font-weight: 500; color: #f0d58a; }
+.bb-item .bb-deva { font-family: "Noto Serif Devanagari", serif; font-size: 18px; }
+@keyframes bb-scroll { to { transform: translateX(-50%); } }
+
+.skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 8px 16px; border-radius: 999px; background: #6b1f33; color: #fffdf8; transition: top 200ms ease; }
+.skip-link:focus { top: 12px; }
+
+@media (prefers-reduced-motion: reduce) { .bb-track { animation: none; } }
+`;
+
+function SectionNav() {
+  const [active, setActive] = useState<string>("");
+  const [items, setItems] = useState(NAV_ITEMS);
+
+  useEffect(() => {
+    // Only show dots for sections that actually exist on the page
+    const present = NAV_ITEMS.filter((n) => document.getElementById(n.id));
+    setItems(present);
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) setActive(e.target.id);
+        });
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    present.forEach((n) => {
+      const el = document.getElementById(n.id);
+      if (el) io.observe(el);
+    });
+    return () => io.disconnect();
+  }, []);
 
   return (
-    <div className="invite-page relative selection:bg-champagne selection:text-maroon">
-      {/* Thin gold scroll progress bar at the top */}
-      <ScrollProgressBar />
+    <nav className="sn-nav" aria-label="Jump to section">
+      {items.map((n) => (
+        <button
+          key={n.id}
+          type="button"
+          className="sn-btn"
+          aria-label={n.label}
+          aria-current={active === n.id}
+          onClick={() =>
+            document.getElementById(n.id)?.scrollIntoView({ behavior: "smooth", block: "start" })
+          }
+        >
+          <span>{n.label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
 
-      {/* 0) Loader with 0->100% counter and asset preloading */}
+function BlessingBand() {
+  const phrase = (
+    <span className="bb-item" aria-hidden="true">
+      <span className="bb-deva">॥ शुभ विवाह ॥</span>
+      <b>✦</b>
+      <span>Shubh Aarambh</span>
+      <b>✦</b>
+      <span>
+        {weddingData.couple.groom.name.split(" ")[0]} &amp;{" "}
+        {weddingData.couple.bride.name.split(" ")[0]}
+      </span>
+      <b>✦</b>
+      <span>{weddingData.hashtag}</span>
+      <b>✦</b>
+      <span>{weddingData.venue}</span>
+      <b>✦</b>
+    </span>
+  );
+  return (
+    <div className="bb-band" role="presentation">
+      <div className="bb-track">
+        {phrase}
+        {phrase}
+        {phrase}
+        {phrase}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Page                                                                */
+/* ------------------------------------------------------------------ */
+
+function InvitationPage() {
+  const [loadingComplete, setLoadingComplete] = useState(false);
+  const [introComplete, setIntroComplete] = useState(false);
+
+  // Smooth scroll via Lenis synced with GSAP
+  useLenis(loadingComplete && introComplete);
+
+  return (
+    // `isolate` makes a stacking context so the petal layer (z-0) sits BEHIND <main> (z-10)
+    <div className="invite-page pg-shell relative isolate selection:bg-champagne selection:text-maroon">
+      <style>{PAGE_CSS}</style>
+
+      <a href="#invitation" className="skip-link">
+        Skip to the invitation
+      </a>
+
+      {/* 0) Loader */}
       {!loadingComplete && <Loader onComplete={() => setLoadingComplete(true)} />}
 
-      {/* Floating Petals Layer */}
-      <Petals count={16} />
+      {/* 0.5) Intro Video mounted immediately so first frame is ready right after Loader */}
+      {!introComplete && <IntroVideo onComplete={() => setIntroComplete(true)} />}
 
-      {/* Floating Music Controller */}
-      <MusicToggle src={weddingData.music} />
+      {/* Rose petals: background layer only (z-0), never over content */}
+      <Petals count={18} />
 
-      {/* 1) Hero Cover (100svh) */}
-      <HeroCover
-        onTapMagic={() => {
-          document.getElementById("invitation")?.scrollIntoView({ behavior: "smooth" });
-        }}
-      />
+      {/* Fixed UI that must stay above content */}
+      <div className="relative z-50">
+        <ScrollProgressBar />
+        <MusicToggle src={weddingData.music} />
+        <SectionNav />
+      </div>
 
-      {/* 2) Invitation (Ganesha + Shloka + Family blessings) */}
-      <Invitation />
+      {/* All content sits above the petals */}
+      <main className="relative z-10">
+        {/* 1) Hero */}
+        <HeroCover
+          onTapMagic={() => {
+            document.getElementById("invitation")?.scrollIntoView({ behavior: "smooth" });
+          }}
+        />
 
-      {/* 3) Meet The Couple */}
-      <MeetCouple />
+        <BlessingBand />
 
-      {/* 4) Save The Date (Hanging seal drag & countdown) */}
-      <SaveTheDate />
+        {/* 2) Invitation: unrolling royal scroll */}
+        <Invitation />
 
-      {/* 5) Photo Memories & Lightbox */}
-      <PhotoGallery />
+        {/* 3) Meet the couple */}
+        <MeetCouple />
 
-      {/* 6) Wedding Functions (Book-style event experience) */}
-      <EventBook />
+        {/* 4) Our love story (new) */}
+        <OurStory />
 
-      {/* 7) RSVP (Attending toggle, chips, stepper, local storage fallback) */}
-      <RSVP />
+        {/* 5) Save the date */}
+        <SaveTheDate />
 
-      {/* 8) Closing (Monogram, blessings, thank you) */}
-      <Closing />
+        {/* 6) Photo memories + lightbox */}
+        <PhotoGallery />
+
+        <BlessingBand />
+
+        {/* 7) Wedding functions (book) */}
+        <EventBook />
+
+        {/* 8) RSVP (give its root element id="rsvp") */}
+        <RSVP />
+
+        {/* 9) Closing */}
+        <Closing />
+      </main>
     </div>
   );
 }

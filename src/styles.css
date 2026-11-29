@@ -171,9 +171,14 @@
 
 .invite-page {
   overflow: clip;
-  background: var(--color-bg);
   color: var(--color-text);
   min-height: 100vh;
+  /* Damask pattern background — tile the uploaded floral damask at low opacity */
+  background-color: #faf8f5;
+  background-image: url("/images/wedding-bg-pattern.jpg");
+  background-size: 340px 340px;
+  background-repeat: repeat;
+  background-attachment: fixed;
 }
 
 /* Gold foil gradient text utility */
@@ -233,6 +238,25 @@
 .section-shell {
   width: min(1120px, calc(100% - 48px));
   margin-inline: auto;
+}
+
+/* Velvet maroon texture — for EventBook cover, RSVP band, etc. */
+.velvet-texture {
+  background-image: url("/images/velvet-maroon-texture.jpg");
+  background-size: cover;
+  background-position: center;
+}
+
+/* ── Irregular / cracked section divider ──────────────────────────── */
+.section-crack {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+  line-height: 0;
+  /* give each crack SVG a warm shadow to look like a real split */
+  filter: drop-shadow(0 2px 4px rgba(70, 20, 25, 0.18));
 }
 
 .full-band {

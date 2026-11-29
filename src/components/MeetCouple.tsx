@@ -1,129 +1,253 @@
-// src/components/MeetCouple.tsx
+// src/components/MeetCouple.tsx  (single file: component + styles)
 import React, { useEffect, useRef } from "react";
+import { Heart } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { weddingData } from "@/data/weddingData";
-import { OrnamentalDivider } from "./Ornaments";
+import { OrnamentalDivider, CornerOrnament, FloralAccent } from "./Ornaments";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 gsap.registerPlugin(ScrollTrigger);
 
+/* Optional extra fields. Add `role`, `bio`, `traits` to weddingData.couple.* to override the defaults. */
+type Person = {
+  name: string;
+  photo: string;
+  parents: string;
+  role?: string;
+  bio?: string;
+  traits?: string[];
+};
+
+const DEFAULTS = {
+  groom: {
+    role: "The Groom",
+    bio: "A warm-hearted soul with a gentle smile, big dreams and an even bigger love for family.",
+    traits: ["Kind-hearted", "Family first", "Dreamer"],
+  },
+  bride: {
+    role: "The Bride",
+    bio: "Graceful, kind and full of laughter, she brings colour and joy to every room she enters.",
+    traits: ["Graceful", "Joyful", "Creative"],
+  },
+};
+
+const MC_CSS = `
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500&display=swap');
+
+.mc-root {
+  --mc-ivory: #fffdf8; --mc-champagne: #f3e2c3; --mc-maroon: #6b1f33; --mc-maroon-mid: #8b3a4b;
+  --mc-rose: #a63f5a; --mc-gold: #c9a24a; --mc-gold-deep: #8a6508; --mc-text: #3a2623; --mc-muted: #7a625a;
+  position: relative;
+}
+.mc-script { font-family: "Great Vibes", "Cormorant Garamond", cursive; font-weight: 400; }
+.mc-disp   { font-family: "Cormorant Garamond", serif; }
+.mc-body   { font-family: "Poppins", sans-serif; }
+.mc-foil {
+  font-family: "Playfair Display", serif; font-weight: 700;
+  background-image: linear-gradient(100deg, #6b1f33 0%, #8b3a4b 25%, #b8860b 45%, #e0b84f 52%, #b8860b 60%, #8b3a4b 80%, #6b1f33 100%);
+  background-size: 220% 100%; -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent; animation: mc-shine 7s ease-in-out infinite;
+}
+@keyframes mc-shine { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+.mc-card {
+  position: relative; display: flex; flex-direction: column; align-items: center; padding: 28px 20px 26px;
+  background: linear-gradient(180deg, rgba(255,253,248,.95), rgba(251,241,220,.9));
+  border: 1.5px solid var(--mc-gold); border-radius: 22px;
+  box-shadow: 0 0 0 5px rgba(255,253,248,.6), 0 0 0 6.5px rgba(201,162,74,.6), 0 26px 50px -24px rgba(50,20,15,.55);
+  transition: transform 400ms ease, box-shadow 400ms ease;
+}
+.mc-card:hover { transform: translateY(-4px); }
+
+.mc-portrait {
+  position: relative; width: 210px; height: 280px; padding: 6px; overflow: hidden;
+  border-radius: 105px 105px 18px 18px; background: var(--mc-ivory);
+  border: 2px solid var(--mc-gold); box-shadow: 0 0 0 4px rgba(201,162,74,.35), 0 18px 34px -16px rgba(50,20,15,.6);
+  will-change: clip-path;
+}
+@media (min-width: 640px) { .mc-portrait { width: 230px; height: 310px; border-radius: 115px 115px 18px 18px; } }
+.mc-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; transition: transform 600ms ease; will-change: transform; }
+.mc-card:hover .mc-portrait img { transform: scale(1.05); }
+
+.mc-role {
+  display: inline-block; margin-top: 18px; padding: 4px 16px; border-radius: 999px; color: var(--mc-ivory);
+  background: linear-gradient(135deg, var(--mc-maroon-mid), var(--mc-maroon)); border: 1px solid var(--mc-gold);
+  font-size: 11px; letter-spacing: .28em; text-transform: uppercase;
+}
+.mc-traits { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 14px; }
+.mc-trait { padding: 3px 12px; border-radius: 999px; font-size: 12px; color: var(--mc-maroon); background: rgba(243,226,195,.6); border: 1px solid rgba(201,162,74,.6); }
+
+.mc-link { display: none; }
+@media (min-width: 768px) {
+  .mc-link { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+  .mc-link-line { width: 1px; height: 90px; background: linear-gradient(180deg, transparent, var(--mc-gold), transparent); }
+  .mc-link-heart { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 999px; color: var(--mc-ivory);
+    background: linear-gradient(135deg, var(--mc-maroon-mid), var(--mc-maroon)); border: 1.5px solid var(--mc-gold);
+    box-shadow: 0 10px 24px -12px rgba(114,16,34,.6); animation: mc-beat 2.2s ease-in-out infinite; }
+}
+@keyframes mc-beat { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+.mc-vow { padding: 8px 18px; border-radius: 14px; background: rgba(255,253,248,.85); border: 1px solid var(--mc-gold); box-shadow: 0 8px 18px -10px rgba(70,20,25,.55); }
+@media (prefers-reduced-motion: reduce) { .mc-foil, .mc-link-heart { animation: none !important; } }
+`;
+
+function PersonCard({
+  person,
+  defaults,
+}: {
+  person: Person;
+  defaults: (typeof DEFAULTS)["groom"];
+}) {
+  const role = person.role ?? defaults.role;
+  const bio = person.bio ?? defaults.bio;
+  const traits = person.traits ?? defaults.traits;
+  return (
+    <article className="mc-card mc-rise">
+      <CornerOrnament
+        position="top-left"
+        className="absolute top-2 left-2 w-8 h-8 text-[color:var(--mc-gold)]"
+      />
+      <CornerOrnament
+        position="top-right"
+        className="absolute top-2 right-2 w-8 h-8 text-[color:var(--mc-gold)]"
+      />
+
+      <div className="mc-portrait">
+        <img className="mc-img" src={person.photo} alt={`${person.name}, ${role}`} loading="lazy" />
+      </div>
+
+      <span className="mc-role mc-body">{role}</span>
+      <h3 className="mc-foil text-3xl sm:text-4xl mt-3 leading-tight">{person.name}</h3>
+      <p className="mc-body text-xs sm:text-sm text-[color:var(--mc-muted)] mt-1">
+        {person.parents}
+      </p>
+      <p className="mc-disp italic text-lg text-[color:var(--mc-text)] mt-3 max-w-xs leading-snug">
+        {bio}
+      </p>
+      <ul className="mc-traits list-none p-0">
+        {traits.map((t) => (
+          <li key={t} className="mc-trait mc-body">
+            {t}
+          </li>
+        ))}
+      </ul>
+    </article>
+  );
+}
+
 export function MeetCouple() {
   const rootRef = useRef<HTMLElement>(null);
-  const groomCardRef = useRef<HTMLDivElement>(null);
-  const brideCardRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
+  const groom = weddingData.couple.groom as Person;
+  const bride = weddingData.couple.bride as Person;
 
   useEffect(() => {
     if (reducedMotion || !rootRef.current) return;
 
     const ctx = gsap.context(() => {
-      // Clip-path portrait reveals: inset(100% 0 0 0) -> inset(0)
+      const trigger = { trigger: rootRef.current, start: "top 72%", once: true } as const;
+
       gsap.fromTo(
-        ".portrait-mask",
+        ".mc-portrait",
         { clipPath: "inset(100% 0% 0% 0%)" },
         {
           clipPath: "inset(0% 0% 0% 0%)",
-          duration: 1.1,
+          duration: 1.2,
           ease: "power3.out",
-          stagger: 0.2,
-          scrollTrigger: {
-            trigger: rootRef.current,
-            start: "top 75%",
-            once: true,
-          },
+          stagger: 0.25,
+          scrollTrigger: trigger,
         },
+      );
+      gsap.fromTo(
+        ".mc-img",
+        { scale: 1.3 },
+        { scale: 1, duration: 1.5, ease: "power3.out", stagger: 0.25, scrollTrigger: trigger },
+      );
+      gsap.fromTo(
+        ".mc-rise",
+        { y: 40, opacity: 0 },
+        { y: 0, opacity: 1, duration: 1, ease: "power3.out", stagger: 0.2, scrollTrigger: trigger },
       );
 
-      // Image scale 1.25 -> 1 with smooth ease
-      gsap.fromTo(
-        ".portrait-img",
-        { scale: 1.25 },
-        {
-          scale: 1,
-          duration: 1.4,
-          ease: "power3.out",
-          stagger: 0.2,
-          scrollTrigger: {
-            trigger: rootRef.current,
-            start: "top 75%",
-            once: true,
-          },
+      gsap.to(".mc-float-a", {
+        yPercent: -25,
+        ease: "none",
+        scrollTrigger: {
+          trigger: rootRef.current,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true,
         },
-      );
+      });
+      gsap.to(".mc-float-b", {
+        yPercent: 25,
+        ease: "none",
+        scrollTrigger: {
+          trigger: rootRef.current,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
     }, rootRef);
 
     return () => ctx.revert();
   }, [reducedMotion]);
 
-  const { groom, bride } = weddingData.couple;
-
   return (
     <section
       ref={rootRef}
       id="couple"
-      className="max-w-4xl mx-auto px-4 py-12 sm:py-20 text-center"
+      className="mc-root relative max-w-5xl mx-auto px-4 py-16 sm:py-24 text-center overflow-hidden"
       aria-labelledby="meet-heading"
     >
-      <p className="font-body text-xs uppercase tracking-widest text-antique-gold font-medium">
+      <style>{MC_CSS}</style>
+
+      <FloralAccent className="mc-float-a absolute left-2 top-20 w-20 h-20 sm:w-28 sm:h-28 text-[color:var(--mc-gold)] opacity-50 pointer-events-none" />
+      <FloralAccent className="mc-float-b absolute right-2 bottom-24 w-20 h-20 sm:w-28 sm:h-28 text-[color:var(--mc-rose)] opacity-40 pointer-events-none" />
+
+      <p className="mc-script text-3xl sm:text-4xl text-[color:var(--mc-rose)] leading-none">
         Getting to Know Us
       </p>
-      <h2
-        id="meet-heading"
-        className="font-display text-3xl sm:text-5xl text-maroon-deep font-semibold mt-1 mb-2"
-      >
+      <h2 id="meet-heading" className="mc-foil text-4xl sm:text-6xl mt-2 mb-3">
         Meet The Couple
       </h2>
-      <p className="font-body text-sm sm:text-base text-text-muted max-w-md mx-auto mb-10">
+      <p className="mc-disp italic text-lg sm:text-xl text-[color:var(--mc-muted)] max-w-md mx-auto mb-3">
         Two hearts, one beautiful journey together.
       </p>
+      <p className="mc-script text-3xl text-[color:var(--mc-gold-deep)] mb-10">
+        {weddingData.hashtag}
+      </p>
 
-      {/* Grid of Arch-shaped portraits */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 max-w-2xl mx-auto">
-        {/* Groom Profile */}
-        <article
-          ref={groomCardRef}
-          className="flex flex-col items-center bg-surface p-6 rounded-2xl border border-border shadow-1"
-        >
-          <div className="portrait-mask relative w-48 h-64 sm:w-56 sm:h-72 rounded-t-full rounded-b-2xl border-2 border-antique-gold p-1 shadow-2 overflow-hidden mb-4 bg-champagne/30 will-change-[clip-path]">
-            <img
-              src={groom.photo}
-              alt={`${groom.name}, ${groom.role}`}
-              className="portrait-img w-full h-full object-cover rounded-t-full rounded-b-xl hover:scale-105 transition-transform duration-500 will-change-transform"
-              loading="lazy"
-            />
-          </div>
-          <span className="font-body text-xs uppercase tracking-widest text-antique-gold font-medium mt-2">
-            {groom.role}
-          </span>
-          <h3 className="font-display text-2xl font-semibold text-text mt-1">{groom.name}</h3>
-          <p className="font-body text-xs sm:text-sm text-text-muted mt-1">{groom.parents}</p>
-        </article>
+      <div className="relative grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-8 md:gap-6 max-w-4xl mx-auto items-center">
+        <PersonCard person={groom} defaults={DEFAULTS.groom} />
 
-        {/* Bride Profile */}
-        <article
-          ref={brideCardRef}
-          className="flex flex-col items-center bg-surface p-6 rounded-2xl border border-border shadow-1"
-        >
-          <div className="portrait-mask relative w-48 h-64 sm:w-56 sm:h-72 rounded-t-full rounded-b-2xl border-2 border-antique-gold p-1 shadow-2 overflow-hidden mb-4 bg-champagne/30 will-change-[clip-path]">
-            <img
-              src={bride.photo}
-              alt={`${bride.name}, ${bride.role}`}
-              className="portrait-img w-full h-full object-cover rounded-t-full rounded-b-xl hover:scale-105 transition-transform duration-500 will-change-transform"
-              loading="lazy"
-            />
-          </div>
-          <span className="font-body text-xs uppercase tracking-widest text-antique-gold font-medium mt-2">
-            {bride.role}
+        <div className="mc-link" aria-hidden="true">
+          <span className="mc-link-line" />
+          <span className="mc-link-heart">
+            <Heart className="w-5 h-5" fill="currentColor" />
           </span>
-          <h3 className="font-display text-2xl font-semibold text-text mt-1">{bride.name}</h3>
-          <p className="font-body text-xs sm:text-sm text-text-muted mt-1">{bride.parents}</p>
-        </article>
+          <span className="mc-link-line" />
+        </div>
+
+        <PersonCard person={bride} defaults={DEFAULTS.bride} />
       </div>
 
-      <OrnamentalDivider className="mx-auto my-8" />
+      <OrnamentalDivider className="mx-auto my-10 text-[color:var(--mc-gold)]" />
 
-      <blockquote className="font-display italic text-lg sm:text-xl text-text-muted max-w-xl mx-auto">
+      <div className="flex flex-wrap justify-center gap-3 mb-8">
+        {["To laugh together", "To grow together", "To love always"].map((v) => (
+          <span
+            key={v}
+            className="mc-vow mc-disp text-lg font-semibold text-[color:var(--mc-maroon)]"
+          >
+            {v}
+          </span>
+        ))}
+      </div>
+
+      <blockquote className="mc-disp italic text-xl sm:text-2xl text-[color:var(--mc-text)] max-w-xl mx-auto leading-snug">
         “Two hearts, one beautiful journey — tied with a sacred thread and a garland of jasmine.”
       </blockquote>
     </section>

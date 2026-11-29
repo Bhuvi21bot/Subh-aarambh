@@ -12,7 +12,12 @@ export function useLenis(enabled = true) {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) return;
 
-    const lenis = new Lenis({ duration: 1.2, smoothWheel: true });
+    // Cinematic slower scroll with smooth deceleration
+    const lenis = new Lenis({
+      duration: 2.2,
+      smoothWheel: true,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    });
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (t: number) => lenis.raf(t * 1000);
     gsap.ticker.add(tick);
