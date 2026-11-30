@@ -16,6 +16,7 @@ export function IntroVideo({ onComplete }: IntroVideoProps) {
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+
     return () => {
       document.body.style.overflow = prevOverflow;
     };
@@ -60,7 +61,7 @@ export function IntroVideo({ onComplete }: IntroVideoProps) {
       aria-label={isPlaying ? "Wedding invitation intro video" : "Tap to reveal wedding invitation"}
       onClick={!isPlaying ? handleTapToReveal : undefined}
       onKeyDown={!isPlaying ? handleKeyDown : undefined}
-      className={`fixed inset-0 z-[90] w-screen h-screen overflow-hidden bg-[#faf8f5] transition-all duration-700 ease-out ${
+      className={`fixed inset-0 z-[90] w-screen h-screen overflow-hidden bg-transparent transition-all duration-700 ease-out ${
         !isPlaying ? "cursor-pointer" : ""
       } ${isExiting ? "opacity-0 scale-105 pointer-events-none" : "opacity-100 scale-100"}`}
     >
