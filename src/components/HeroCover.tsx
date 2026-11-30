@@ -36,9 +36,9 @@ export function HeroCover() {
   return (
     <header className="relative w-full h-[100svh] overflow-hidden bg-transparent select-none">
       <style>{HERO_CSS}</style>
-      <video src="/videos/hero-video.mp4" autoPlay muted loop playsInline preload="auto" className="w-full h-full object-cover" />
+      <video src="/videos/hero-video.mp4" autoPlay muted loop playsInline preload="auto" className="w-full h-full object-cover hero-video-zoom" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/40" aria-hidden="true" />
-      <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-4 text-center">
+      <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-start pt-12 px-4 text-center">
         <p className="hero-royal-subtitle text-xs sm:text-sm uppercase tracking-[0.4em] text-[#f5e1a4] drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)] mb-2 sm:mb-3">The Wedding Invitation Of</p>
         <h1 className="hero-royal-name hero-royal-script text-5xl sm:text-7xl md:text-8xl leading-[1.15] px-2">
           {weddingData.couple.groom.name}

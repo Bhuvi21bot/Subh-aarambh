@@ -4,8 +4,8 @@ import { weddingData } from "../data/weddingData";
 
 describe("wedding invitation content", () => {
   it("contains the correct couple names and venue", () => {
-    expect(weddingData.couple.groom.name).toBe("Kapil Sharma");
-    expect(weddingData.couple.bride.name).toBe("Sapna Sharma");
+    expect(weddingData.couple.groom.name).toBe("Ramakant Lavanya");
+    expect(weddingData.couple.bride.name).toBe("Diksha Parashar");
     expect(weddingData.venue).toContain("Suryagarh");
   });
 

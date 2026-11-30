@@ -4,8 +4,8 @@ import { weddingData } from "../data/weddingData";
 
 describe("Wedding components & data validation", () => {
   it("has valid couple names and wedding date string", () => {
-    expect(weddingData.couple.groom.name).toBe("Kapil Sharma");
-    expect(weddingData.couple.bride.name).toBe("Sapna Sharma");
+    expect(weddingData.couple.groom.name).toBe("Ramakant Lavanya");
+    expect(weddingData.couple.bride.name).toBe("Diksha Parashar");
     expect(new Date(weddingData.weddingDate).getTime()).toBeGreaterThan(0);
   });
 

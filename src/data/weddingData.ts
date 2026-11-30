@@ -42,13 +42,13 @@ export const weddingData = {
   hashtag: "#ForeverTogether",
   couple: {
     groom: {
-      name: "Kapil Sharma",
+      name: "Ramakant Lavanya",
       role: "The Groom",
       parents: "Mr. Deepak Sharma & Mrs. Poonam Sharma",
       photo: groomPhoto, // REPLACE_ME: Replace with actual groom photo
     },
     bride: {
-      name: "Sapna Sharma",
+      name: "Diksha Parashar",
       role: "The Bride",
       parents: "Mr. Pankaj Sharma & Mrs. Divya Sharma",
       photo: bridePhoto, // REPLACE_ME: Replace with actual bride photo
@@ -150,32 +150,32 @@ export const weddingData = {
   gallery: [
     {
       src: gallery1, // REPLACE_ME
-      alt: "Kapil and Sapna celebrating together",
+      alt: "Ramakant  and Diksha celebrating together",
       caption: "Moments of pure laughter and joy.",
     },
     {
       src: gallery2, // REPLACE_ME
-      alt: "Kapil and Sapna walking beneath palace arches",
+      alt: "Ramakant  and Diksha walking beneath palace arches",
       caption: "Under the timeless arches of Suryagarh.",
     },
     {
       src: gallery3, // REPLACE_ME
-      alt: "A tender moment between Kapil and Sapna",
+      alt: "A tender moment between Ramakant and Diksha ",
       caption: "A promise of forever in every glance.",
     },
     {
       src: gallery4, // REPLACE_ME
-      alt: "Kapil and Sapna sharing a joyful embrace",
+      alt: "Ramakant and Diksha sharing a joyful embrace",
       caption: "Wrapped in celebration and warmth.",
     },
     {
       src: gallery5, // REPLACE_ME
-      alt: "Sapna in her rose-colored celebration outfit",
+      alt: "Diksha in her rose-colored celebration outfit",
       caption: "Grace, elegance and radiant smiles.",
     },
     {
       src: gallery6, // REPLACE_ME
-      alt: "Kapil and Sapna beneath the evening lights",
+      alt: "Ramakant and Diksha beneath the evening lights",
       caption: "Golden hours turning into sparkling nights.",
     },
   ] as GalleryItem[],

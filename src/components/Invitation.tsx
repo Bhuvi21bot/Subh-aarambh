@@ -66,12 +66,13 @@ const INV_CSS = `
 .inv-paperwrap { position: relative; margin: -${OVERLAP}px 14px; z-index: 1; }
 .inv-paper {
   position: relative; will-change: clip-path; overflow: hidden;
-  padding: 64px 34px 150px;
+  padding: 84px 44px 180px;
   background:
-    radial-gradient(ellipse 60% 30% at 20% 18%, rgba(214,170,90,.18), transparent 70%),
-    radial-gradient(ellipse 50% 28% at 82% 70%, rgba(214,170,90,.16), transparent 70%),
-    radial-gradient(ellipse at 50% 38%, #fff8e4 0%, #fbecc9 58%, #f2d8a0 100%);
-  box-shadow: inset 0 22px 20px -18px rgba(110,64,8,.55), inset 0 -22px 20px -18px rgba(110,64,8,.55);
+    radial-gradient(ellipse 60% 30% at 20% 18%, rgba(214,170,90,.22), transparent 70%),
+    radial-gradient(ellipse 50% 28% at 82% 70%, rgba(214,170,90,.20), transparent 70%),
+    radial-gradient(ellipse at 50% 38%, #fff8e4 0%, #fbecc9 58%, #f2d8a0 100%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,.1) 0, rgba(255,255,255,.1) 1px, transparent 1px, transparent 3px);
+  box-shadow: inset 0 30px 25px -20px rgba(110,64,8,.65), inset 0 -30px 25px -20px rgba(110,64,8,.65);
 }
 @media (min-width: 640px) { .inv-paper { padding: 78px 62px 170px; } }
 .inv-paper::before {

@@ -5,6 +5,7 @@ import { weddingData } from "@/data/weddingData";
 import { Loader } from "@/components/Loader";
 import { IntroVideo } from "@/components/IntroVideo";
 import HeroCover from "@/components/HeroCover";
+import { ZigZagDivider } from "@/components/ZigZagDivider";
 import { Invitation } from "@/components/Invitation";
 import { MeetCouple } from "@/components/MeetCouple";
 import { SaveTheDate } from "@/components/SaveTheDate";

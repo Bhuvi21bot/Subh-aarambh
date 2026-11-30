@@ -83,13 +83,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Shubh Aarambh | Wedding Invitation" },
       {
         name: "description",
-        content: "The wedding invitation of Kapil Sharma and Sapna Sharma.",
+        content: "The wedding invitation of Ramakant Lavanya and Diksha Parashar.",
       },
       { name: "author", content: "Shubh Aarambh" },
       { property: "og:title", content: "Shubh Aarambh | Wedding Invitation" },
       {
         property: "og:description",
-        content: "The wedding invitation of Kapil Sharma and Sapna Sharma.",
+        content: "The wedding invitation of Ramakant Lavanya and Diksha Parashar.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
