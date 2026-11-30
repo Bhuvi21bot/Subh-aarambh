@@ -171,7 +171,7 @@ function InvitationPage() {
 
   return (
     // `isolate` makes a stacking context so the petal layer (z-0) sits BEHIND <main> (z-10)
-    <div className="invite-page pg-shell relative isolate selection:bg-champagne selection:text-maroon">
+    <div className="invite-page pg-shell relative isolate selection:bg-champagne selection:text-maroon overflow-y-auto" >
       <style>{PAGE_CSS}</style>
 
       <a href="#invitation" className="skip-link">

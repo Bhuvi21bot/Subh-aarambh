@@ -34,7 +34,7 @@ export function HeroCover() {
     document.getElementById("invitation")?.scrollIntoView({ behavior: "smooth" });
   };
   return (
-    <header className="relative w-full h-[100svh] overflow-hidden bg-transparent select-none">
+    <header className="relative w-full min-h-screen overflow-hidden bg-transparent select-none">
       <style>{HERO_CSS}</style>
       <video src="/videos/hero-video.mp4" autoPlay muted loop playsInline preload="auto" className="w-full h-full object-cover hero-video-zoom" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/40" aria-hidden="true" />
