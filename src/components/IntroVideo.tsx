@@ -24,6 +24,8 @@ export function IntroVideo({ onComplete }: IntroVideoProps) {
 
   const finishIntro = () => {
     if (isExiting) return;
+    // Restore body scroll before exiting
+    document.body.style.overflow = '';
     setIsExiting(true);
     setTimeout(
       () => {
@@ -71,7 +73,7 @@ export function IntroVideo({ onComplete }: IntroVideoProps) {
         playsInline
         preload="auto"
         onEnded={finishIntro}
-        className="w-full h-full object-cover"
+        className="w-full h-full object-contain object-center"
       />
     </div>
   );

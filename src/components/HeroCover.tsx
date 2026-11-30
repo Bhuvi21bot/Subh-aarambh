@@ -33,7 +33,7 @@ export function HeroCover() {
   const scrollToInvitation = () => {
     document.getElementById("invitation")?.scrollIntoView({ behavior: "smooth" });
   };
-  return (
+  return (  
     <header className="relative w-full min-h-screen overflow-hidden bg-transparent select-none">
       <style>{HERO_CSS}</style>
       <video src="/videos/hero-video.mp4" autoPlay muted loop playsInline preload="auto" className="w-full h-full object-cover hero-video-zoom" />
