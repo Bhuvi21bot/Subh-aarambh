@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { weddingData } from "@/data/weddingData";
 import { Loader } from "@/components/Loader";
 import { IntroVideo } from "@/components/IntroVideo";
-import { HeroCover } from "@/components/HeroCover";
+import HeroCover from "@/components/HeroCover";
 import { Invitation } from "@/components/Invitation";
 import { MeetCouple } from "@/components/MeetCouple";
 import { SaveTheDate } from "@/components/SaveTheDate";
@@ -195,13 +195,7 @@ function InvitationPage() {
       {/* All content sits above the petals */}
       <main className="relative z-10">
         {/* 1) Hero */}
-        <HeroCover
-          onTapMagic={() => {
-            document.getElementById("invitation")?.scrollIntoView({ behavior: "smooth" });
-          }}
-        />
-
-        <BlessingBand />
+        <HeroCover />
 
         {/* 2) Invitation: unrolling royal scroll */}
         <Invitation />
@@ -214,8 +208,6 @@ function InvitationPage() {
 
         {/* 5) Photo memories + lightbox */}
         <PhotoGallery />
-
-        <BlessingBand />
 
         {/* 6) Wedding functions (book) */}
         <EventBook />
