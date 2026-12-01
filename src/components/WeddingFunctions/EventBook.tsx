@@ -2,6 +2,7 @@
 // A real page-flipping book (react-pageflip). Install once:  npm i react-pageflip
 // Closed: royal burgundy leather cover with gold cursive lettering.
 // Open:   LEFT page = event photo, RIGHT page = event details.
+// Phone + desktop both show the full two-page open book.
 import React, { forwardRef, useCallback, useEffect, useRef, useState } from "react";
 import HTMLFlipBook from "react-pageflip";
 import { Calendar, ChevronLeft, ChevronRight, Clock, MapPin, Palette, Shirt } from "lucide-react";
@@ -12,6 +13,11 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 // react-pageflip's typings require every setting; we pass what we need.
 const FlipBook = HTMLFlipBook as unknown as React.ComponentType<any>;
+
+/* Page-turn speed in ms. Raise for slower, lower for faster. */
+const FLIP_MS = 1700;
+/* Closed-book slide-to-centre speed in ms (keep close to FLIP_MS). */
+const SHIFT_MS = 1500;
 
 /* Editable extras per event (theme colour, palette name, dress code).
    Matched by event id or name keyword. Change freely. */
@@ -35,9 +41,12 @@ const EB_CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Noto+Serif+Devanagari:wght@500;600&family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500&display=swap');
 
 .eb2-root {
+  --f: 1; /* minimum-font-size multiplier (lowered on phones so the 2-page spread fits) */
   --eb-ivory: #fffdf8; --eb-parch: #fbf1dc; --eb-maroon: #6b1f33; --eb-maroon-mid: #8b3a4b; --eb-burgundy: #5c1226;
   --eb-rose: #a63f5a; --eb-gold: #c9902a; --eb-gold-light: #f0d58a; --eb-gold-deep: #8a5a0c; --eb-text: #3a2623; --eb-muted: #7a625a;
 }
+@media (max-width: 640px) { .eb2-root { --f: .5; } }
+
 .eb2-script { font-family: "Great Vibes", "Cormorant Garamond", cursive; font-weight: 400; }
 .eb2-disp   { font-family: "Cormorant Garamond", serif; }
 .eb2-body   { font-family: "Poppins", sans-serif; }
@@ -55,7 +64,7 @@ const EB_CSS = `
   content: ""; position: absolute; left: 6%; right: 6%; bottom: -2%; height: 12%; border-radius: 50%; z-index: 0; pointer-events: none;
   background: radial-gradient(ellipse at center, rgba(60,15,25,.38), transparent 70%); filter: blur(10px);
 }
-.eb2-shift { position: relative; z-index: 1; transition: transform 800ms cubic-bezier(.22,1,.36,1); }
+.eb2-shift { position: relative; z-index: 1; transition: transform ${SHIFT_MS}ms cubic-bezier(.45,.05,.25,1); }
 
 /* ---------------- Pages ---------------- */
 .eb2-page { overflow: hidden; background: #fbf1dc; }
@@ -81,13 +90,13 @@ const EB_CSS = `
 .eb2-fl--tl { top: 3.5cqw; left: 3.5cqw; } .eb2-fl--tr { top: 3.5cqw; right: 3.5cqw; transform: scaleX(-1); }
 .eb2-fl--bl { bottom: 3.5cqw; left: 3.5cqw; transform: scaleY(-1); } .eb2-fl--br { bottom: 3.5cqw; right: 3.5cqw; transform: scale(-1,-1); }
 .eb2-lotus { position: absolute; left: 50%; bottom: 9.5cqw; width: 70cqw; transform: translateX(-50%); pointer-events: none; z-index: 1; }
-.eb2-pn { margin-top: auto; padding-top: 2cqw; font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: max(11px, 3.6cqw); letter-spacing: .3em; color: var(--eb-gold-deep); }
+.eb2-pn { margin-top: auto; padding-top: 2cqw; font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: max(calc(11px * var(--f)), 3.6cqw); letter-spacing: .3em; color: var(--eb-gold-deep); }
 
 /* ---------------- Left page: photo ---------------- */
 .eb2-badge {
   display: inline-flex; align-items: center; padding: .9cqw 4cqw; border-radius: 999px; color: var(--eb-ivory);
   background: var(--accent, var(--eb-maroon)); border: 1px solid var(--eb-gold);
-  font-family: "Poppins", sans-serif; font-size: max(9px, 2.5cqw); letter-spacing: .26em; text-transform: uppercase;
+  font-family: "Poppins", sans-serif; font-size: max(calc(9px * var(--f)), 2.5cqw); letter-spacing: .26em; text-transform: uppercase;
 }
 .eb2-photo-wrap { position: relative; width: 72cqw; margin-top: 3.4cqw; }
 .eb2-photo {
@@ -99,47 +108,47 @@ const EB_CSS = `
 .eb2-photo-in img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .eb2-seal {
   position: absolute; left: 50%; bottom: -5cqw; transform: translateX(-50%); display: grid; place-items: center; width: 13cqw; height: 13cqw; border-radius: 999px;
-  color: var(--eb-gold-light); font-family: "Playfair Display", serif; font-weight: 700; font-size: max(13px, 5cqw);
+  color: var(--eb-gold-light); font-family: "Playfair Display", serif; font-weight: 700; font-size: max(calc(13px * var(--f)), 5cqw);
   background: radial-gradient(circle at 35% 30%, #a8485a, #6b1f33 60%, #3f0f1e); border: .5cqw solid var(--eb-gold);
   box-shadow: 0 1.4cqw 2.4cqw -1cqw rgba(0,0,0,.55);
 }
 .eb2-quote { margin-top: 8cqw; max-width: 74cqw; font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; color: var(--eb-muted);
-  font-size: max(12px, 4.4cqw); line-height: 1.25; text-wrap: balance; }
+  font-size: max(calc(12px * var(--f)), 4.4cqw); line-height: 1.25; text-wrap: balance; }
 
 /* ---------------- Right page: details ---------------- */
-.eb2-yi { font-family: "Great Vibes", cursive; font-size: max(18px, 8cqw); line-height: 1; color: var(--eb-rose); margin-top: 3cqw; }
-.eb2-evname { font-size: max(26px, 12.5cqw); line-height: 1.12; margin: 1.6cqw 0 0; white-space: nowrap; }
-.eb2-date { font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: max(16px, 6.6cqw); line-height: 1.1; color: var(--eb-maroon); margin-top: 1.4cqw; }
+.eb2-yi { font-family: "Great Vibes", cursive; font-size: max(calc(18px * var(--f)), 8cqw); line-height: 1; color: var(--eb-rose); margin-top: 3cqw; }
+.eb2-evname { font-size: max(calc(26px * var(--f)), 12.5cqw); line-height: 1.12; margin: 1.6cqw 0 0; white-space: nowrap; }
+.eb2-date { font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: max(calc(16px * var(--f)), 6.6cqw); line-height: 1.1; color: var(--eb-maroon); margin-top: 1.4cqw; }
 .eb2-rows { list-style: none; margin: 1cqw 0 0; padding: 0; width: 100%; display: grid; gap: 2.2cqw; text-align: left; }
 .eb2-row { display: flex; align-items: center; gap: 3.4cqw; }
 .eb2-ico { flex: none; display: grid; place-items: center; width: 8.6cqw; height: 8.6cqw; border-radius: 999px; color: var(--eb-ivory);
   background: linear-gradient(135deg, var(--accent, var(--eb-maroon-mid)), var(--eb-maroon)); border: 1px solid var(--eb-gold); }
 .eb2-ico svg { width: 52%; height: 52%; }
-.eb2-lab { display: block; font-family: "Poppins", sans-serif; font-size: max(8.5px, 2.3cqw); letter-spacing: .26em; text-transform: uppercase; color: var(--eb-gold-deep); }
-.eb2-val { display: block; font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: max(13px, 4.8cqw); line-height: 1.12; color: var(--eb-text); }
+.eb2-lab { display: block; font-family: "Poppins", sans-serif; font-size: max(calc(8.5px * var(--f)), 2.3cqw); letter-spacing: .26em; text-transform: uppercase; color: var(--eb-gold-deep); }
+.eb2-val { display: block; font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: max(calc(13px * var(--f)), 4.8cqw); line-height: 1.12; color: var(--eb-text); }
 .eb2-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 2cqw; margin-top: 4.2cqw; }
 .eb2-btn {
   display: inline-flex; align-items: center; gap: 1.2cqw; padding: 2cqw 3.8cqw; border-radius: 999px; cursor: pointer; text-decoration: none;
-  font-family: "Poppins", sans-serif; font-size: max(10px, 3cqw); letter-spacing: .06em;
+  font-family: "Poppins", sans-serif; font-size: max(calc(10px * var(--f)), 3cqw); letter-spacing: .06em;
 }
-.eb2-btn svg { width: 3.4cqw; height: 3.4cqw; min-width: 11px; min-height: 11px; }
+.eb2-btn svg { width: 3.4cqw; height: 3.4cqw; min-width: calc(11px * var(--f)); min-height: calc(11px * var(--f)); }
 .eb2-btn--solid { color: var(--eb-ivory); background: linear-gradient(135deg, var(--eb-maroon-mid), var(--eb-maroon)); border: 1.5px solid var(--eb-gold); }
 .eb2-btn--ghost { color: var(--eb-maroon); background: rgba(255,253,248,.85); border: 1.5px solid var(--eb-gold); }
 
 /* ---------------- Intro + contents ---------------- */
-.eb2-deva { font-family: "Noto Serif Devanagari", serif; font-weight: 600; color: #b4622a; font-size: max(14px, 5cqw); }
-.eb2-h-script { font-family: "Great Vibes", cursive; color: var(--eb-rose); font-size: max(24px, 10.5cqw); line-height: 1; }
-.eb2-intro-text { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; color: var(--eb-muted); font-size: max(13px, 4.6cqw); line-height: 1.3; text-wrap: balance; max-width: 76cqw; }
+.eb2-deva { font-family: "Noto Serif Devanagari", serif; font-weight: 600; color: #b4622a; font-size: max(calc(14px * var(--f)), 5cqw); }
+.eb2-h-script { font-family: "Great Vibes", cursive; color: var(--eb-rose); font-size: max(calc(24px * var(--f)), 10.5cqw); line-height: 1; }
+.eb2-intro-text { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; color: var(--eb-muted); font-size: max(calc(13px * var(--f)), 4.6cqw); line-height: 1.3; text-wrap: balance; max-width: 76cqw; }
 .eb2-toc { list-style: none; margin: 3cqw 0 0; padding: 0; width: 100%; display: grid; gap: 1.2cqw; }
 .eb2-toc-row {
   width: 100%; display: flex; align-items: baseline; gap: 2.4cqw; padding: 1.8cqw 2.4cqw; border: 0; border-radius: 2cqw; cursor: pointer; text-align: left;
   background: transparent; transition: background 250ms ease;
 }
 .eb2-toc-row:hover, .eb2-toc-row:focus-visible { background: rgba(240,213,138,.4); outline: none; }
-.eb2-toc-n { font-family: "Playfair Display", serif; font-weight: 700; color: var(--eb-gold-deep); font-size: max(11px, 3.6cqw); }
-.eb2-toc-name { font-family: "Cormorant Garamond", serif; font-weight: 700; color: var(--eb-maroon); font-size: max(15px, 5.6cqw); }
+.eb2-toc-n { font-family: "Playfair Display", serif; font-weight: 700; color: var(--eb-gold-deep); font-size: max(calc(11px * var(--f)), 3.6cqw); }
+.eb2-toc-name { font-family: "Cormorant Garamond", serif; font-weight: 700; color: var(--eb-maroon); font-size: max(calc(15px * var(--f)), 5.6cqw); }
 .eb2-toc-dots { flex: 1; align-self: center; border-bottom: 1.5px dotted rgba(201,144,42,.8); transform: translateY(1px); }
-.eb2-toc-date { font-family: "Poppins", sans-serif; color: var(--eb-muted); font-size: max(9.5px, 2.9cqw); white-space: nowrap; }
+.eb2-toc-date { font-family: "Poppins", sans-serif; color: var(--eb-muted); font-size: max(calc(9.5px * var(--f)), 2.9cqw); white-space: nowrap; }
 
 /* ---------------- Covers (hard, burgundy leather) ---------------- */
 .eb2-cover {
@@ -170,10 +179,10 @@ const EB_CSS = `
 .eb2-cover-in { position: relative; z-index: 4; width: 100%; height: 100%; padding: 12cqw 14cqw; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .eb2-medal { display: grid; place-items: center; width: 27cqw; height: 27cqw; border-radius: 999px; border: 1.5px solid var(--eb-gold-light);
   background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.14), rgba(0,0,0,.18)); box-shadow: inset 0 0 0 4px rgba(0,0,0,.18), 0 0 0 4px rgba(240,213,138,.25); }
-.eb2-cover-title { font-family: "Great Vibes", cursive; font-size: max(40px, 19cqw); line-height: .92; margin: 5cqw 0 0; }
-.eb2-cover-sub { font-family: "Poppins", sans-serif; font-size: max(9px, 2.7cqw); letter-spacing: .38em; text-transform: uppercase; color: var(--eb-gold-light); margin-top: 4cqw; opacity: .95; }
-.eb2-cover-names { font-family: "Great Vibes", cursive; font-size: max(22px, 9cqw); color: #fbeab8; margin-top: 3.4cqw; }
-.eb2-cover-hint { margin-top: 5cqw; font-family: "Poppins", sans-serif; font-size: max(9px, 2.5cqw); letter-spacing: .26em; text-transform: uppercase; color: rgba(246,230,184,.85); animation: eb2-nudge 2.2s ease-in-out infinite; }
+.eb2-cover-title { font-family: "Great Vibes", cursive; font-size: max(calc(40px * var(--f)), 19cqw); line-height: .92; margin: 5cqw 0 0; }
+.eb2-cover-sub { font-family: "Poppins", sans-serif; font-size: max(calc(9px * var(--f)), 2.7cqw); letter-spacing: .38em; text-transform: uppercase; color: var(--eb-gold-light); margin-top: 4cqw; opacity: .95; }
+.eb2-cover-names { font-family: "Great Vibes", cursive; font-size: max(calc(22px * var(--f)), 9cqw); color: #fbeab8; margin-top: 3.4cqw; }
+.eb2-cover-hint { margin-top: 5cqw; font-family: "Poppins", sans-serif; font-size: max(calc(9px * var(--f)), 2.5cqw); letter-spacing: .26em; text-transform: uppercase; color: rgba(246,230,184,.85); animation: eb2-nudge 2.2s ease-in-out infinite; }
 @keyframes eb2-nudge { 0%,100% { transform: translateX(0); opacity: .7; } 50% { transform: translateX(6px); opacity: 1; } }
 
 /* react-pageflip turns the page when the click target is not the <a>/<button> itself.
@@ -238,7 +247,6 @@ export function EventBook() {
   const bookRef = useRef<any>(null);
   const [mounted, setMounted] = useState(false);
   const [page, setPage] = useState(0);
-  const [portrait, setPortrait] = useState(false);
   const reducedMotion = useReducedMotion();
 
   useEffect(() => setMounted(true), []); // react-pageflip is client-only (avoids SSR errors)
@@ -261,8 +269,9 @@ export function EventBook() {
   const label =
     spread === -1 ? "Cover" : spread === 0 ? "Welcome" : spread === N + 1 ? "The end" : `${events[spread - 1].name}, event ${spread} of ${N}`;
 
-  /* Landscape: a closed book sits on the right (cover) or left (back); slide it to the centre */
-  const shift = portrait ? "0%" : page === 0 ? "-25%" : page >= LAST ? "25%" : "0%";
+  /* The book is always a 2-page spread (phone too), so a closed book
+     sits on the right (cover) or left (back); slide it to the centre. */
+  const shift = page === 0 ? "-25%" : page >= LAST ? "25%" : "0%";
 
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowRight") { e.preventDefault(); flipNext(); }
@@ -305,7 +314,7 @@ export function EventBook() {
           <p className="eb2-intro-text">
             {N} celebrations of colour, music and tradition. Turn the page to discover each one, and we hope to see you at every one.
           </p>
-          <p className="eb2-h-script" style={{ fontSize: "max(18px, 7.5cqw)", color: "var(--eb-gold-deep)" }}>{weddingData.hashtag}</p>
+          <p className="eb2-h-script" style={{ fontSize: "max(calc(18px * var(--f)), 7.5cqw)", color: "var(--eb-gold-deep)" }}>{weddingData.hashtag}</p>
         </div>
       </div>
     </Page>,
@@ -401,7 +410,7 @@ export function EventBook() {
           <div className="eb2-medal"><span className="eb2-script eb2-gold" style={{ fontSize: "10cqw", lineHeight: 1 }}>
             {weddingData.couple.groom.name[0]}&amp;{weddingData.couple.bride.name[0]}
           </span></div>
-          <h3 className="eb2-cover-title eb2-gold" style={{ fontSize: "max(34px, 15cqw)" }}>Thank You</h3>
+          <h3 className="eb2-cover-title eb2-gold" style={{ fontSize: "max(calc(34px * var(--f)), 15cqw)" }}>Thank You</h3>
           <p className="eb2-cover-sub">for celebrating with us</p>
           <p className="eb2-cover-names">{weddingData.hashtag}</p>
         </div>
@@ -410,7 +419,7 @@ export function EventBook() {
   );
 
   return (
-    <section id="functions" className="eb2-root max-w-5xl mx-auto px-4 py-14 sm:py-24 text-center" aria-labelledby="events-heading">
+    <section id="functions" className="eb2-root max-w-5xl mx-auto px-2 sm:px-4 py-14 sm:py-24 text-center" aria-labelledby="events-heading">
       <style>{EB_CSS}</style>
 
       <p className="eb2-script text-3xl sm:text-4xl text-[color:var(--eb-rose)] leading-none">Celebration Schedule</p>
@@ -427,16 +436,16 @@ export function EventBook() {
               width={400}
               height={560}
               size="stretch"
-              minWidth={280}
+              minWidth={140}
               maxWidth={520}
-              minHeight={400}
+              minHeight={196}
               maxHeight={730}
               maxShadowOpacity={0.55}
               drawShadow
               showCover
-              usePortrait
+              usePortrait={false}
               mobileScrollSupport
-              flippingTime={reducedMotion ? 1 : 950}
+              flippingTime={reducedMotion ? 1 : FLIP_MS}
               swipeDistance={30}
               clickEventForward
               useMouseEvents
@@ -444,8 +453,6 @@ export function EventBook() {
               autoSize
               startPage={0}
               onFlip={(e: { data: number }) => setPage(e.data)}
-              onInit={(e: { data: { mode: string } }) => setPortrait(e.data?.mode === "portrait")}
-              onChangeOrientation={(e: { data: string }) => setPortrait(e.data === "portrait")}
               className="eb2-book"
               style={{}}
             >
