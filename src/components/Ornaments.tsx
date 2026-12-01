@@ -219,7 +219,7 @@ function waxPath(cx: number, cy: number, r: number, bumps: number, amp: number) 
 
 export function WaxSealOrnament({
   className = "w-20 h-20 text-maroon",
-  monogram = "K & S",
+  monogram = "D & R",
 }: {
   className?: string;
   monogram?: string;

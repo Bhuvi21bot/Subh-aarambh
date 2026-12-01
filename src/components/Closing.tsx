@@ -21,7 +21,7 @@ export function Closing() {
       {/* Big Monogram */}
       <div className="my-6">
         <p className="font-ceremony text-4xl sm:text-6xl font-bold tracking-widest text-antique-gold">
-          K &amp; S
+          D &amp; R
         </p>
         <p className="font-display text-xl sm:text-2xl text-text font-medium mt-1">
           {weddingData.couple.groom.name} &amp; {weddingData.couple.bride.name}

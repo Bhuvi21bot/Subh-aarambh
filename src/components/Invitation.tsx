@@ -1,8 +1,8 @@
 // src/components/Invitation.tsx  (single file: component + styles)
 // A realistic royal scroll that UNROLLS as you scroll: parchment rollers with gold finials,
 // patterned gold border strips, SVG florals and a lotus flourish. Needs ./Florals.tsx.
-import React, { forwardRef, useEffect, useMemo, useRef } from "react";
-import { Calendar, Clock, MapPin } from "lucide-react";
+// Compact layout: tighter padding and spacing so the scroll isn't overly long.
+import React, { forwardRef, useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { weddingData } from "@/data/weddingData";
@@ -13,6 +13,26 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 gsap.registerPlugin(ScrollTrigger);
 
 const OVERLAP = 10; // px the paper tucks under each roller (must match .inv-paperwrap margin)
+
+/* ---------- Procedural parchment textures (inline SVG noise, no image files needed) ---------- */
+const svgUri = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+
+/* fine paper grain */
+const TEX_GRAIN = svgUri(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='f' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .42  0 0 0 0 .28  0 0 0 0 .1  1.5 0 0 0 -.62'/></filter><rect width='100%' height='100%' filter='url(#f)'/></svg>`,
+);
+/* horizontal paper fibres */
+const TEX_FIBRE = svgUri(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><filter id='f' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.012 .55' numOctaves='3' seed='8' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .34  0 0 0 0 .14  1.7 0 0 0 -.78'/></filter><rect width='100%' height='100%' filter='url(#f)'/></svg>`,
+);
+/* large soft aged blotches / stains */
+const TEX_STAIN = svgUri(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='700' height='700'><filter id='f' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.008' numOctaves='4' seed='21' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .62  0 0 0 0 .42  0 0 0 0 .16  2 0 0 0 -.82'/></filter><rect width='100%' height='100%' filter='url(#f)'/></svg>`,
+);
+/* tiny speckles / foxing */
+const TEX_SPECK = svgUri(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='f' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='2' seed='41' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .4  0 0 0 0 .24  0 0 0 0 .08  0 0 0 9 -6.1'/></filter><rect width='100%' height='100%' filter='url(#f)'/></svg>`,
+);
 
 const INV_CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Noto+Serif+Devanagari:wght@500;600&family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500&display=swap');
@@ -34,23 +54,25 @@ const INV_CSS = `
 
 /* ---------------- Rollers (rolled parchment) ---------------- */
 .inv-roll {
-  --h: 58px; position: relative; z-index: 4; height: var(--h); border-radius: 12px / 29px;
+  --h: 44px; position: relative; z-index: 4; height: var(--h); border-radius: 11px / 22px;
   background:
+    ${TEX_FIBRE} 0 0 / 320px 240px,
+    ${TEX_GRAIN} 0 0 / 180px 180px,
     repeating-linear-gradient(90deg, rgba(150,110,50,.07) 0 2px, transparent 2px 6px),
     linear-gradient(180deg, #8c6a33 0%, #d9bc84 7%, #f4e5c0 20%, #fffaea 38%, #f4e2b4 58%, #dcbd83 78%, #a98446 92%, #7a5a26 100%);
   box-shadow: inset 0 2px 3px rgba(255,255,255,.6), inset 0 -3px 6px rgba(80,50,10,.4);
 }
-@media (min-width: 640px) { .inv-roll { --h: 70px; border-radius: 14px / 35px; } }
+@media (min-width: 640px) { .inv-roll { --h: 52px; border-radius: 13px / 26px; } }
 .inv-roll--top    { box-shadow: inset 0 2px 3px rgba(255,255,255,.6), inset 0 -3px 6px rgba(80,50,10,.4), 0 16px 18px -10px rgba(60,30,5,.55); }
 .inv-roll--bottom { box-shadow: inset 0 2px 3px rgba(255,255,255,.6), inset 0 -3px 6px rgba(80,50,10,.4), 0 -16px 18px -10px rgba(60,30,5,.5); }
 .inv-roll-sheen { position: absolute; inset: 7% 4% auto; height: 22%; border-radius: 999px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent); filter: blur(1px); pointer-events: none; }
 .inv-roll-cap {
-  position: absolute; top: 1px; bottom: 1px; width: 26px; border-radius: 50%; z-index: 2;
+  position: absolute; top: 1px; bottom: 1px; width: 24px; border-radius: 50%; z-index: 2;
   background: repeating-radial-gradient(ellipse at 52% 50%, #c79a54 0 1.4px, #f6e6bd 1.4px 3.4px);
   box-shadow: inset 0 0 6px rgba(80,50,10,.5), 0 0 0 1px rgba(120,84,30,.6);
 }
 .inv-roll-cap--l { left: -9px; } .inv-roll-cap--r { right: -9px; }
-.inv-blossom { position: absolute; top: 50%; width: 30px; height: 30px; transform: translateY(-50%); opacity: .9; z-index: 1; }
+.inv-blossom { position: absolute; top: 50%; width: 28px; height: 28px; transform: translateY(-50%); opacity: .9; z-index: 1; }
 .inv-blossom--l { left: 26px; } .inv-blossom--r { right: 26px; }
 @media (max-width: 639px) { .inv-blossom { display: none; } }
 .inv-roll-band {
@@ -66,17 +88,29 @@ const INV_CSS = `
 .inv-paperwrap { position: relative; margin: -${OVERLAP}px 14px; z-index: 1; }
 .inv-paper {
   position: relative; will-change: clip-path; overflow: hidden;
-  padding: 84px 44px 180px;
+  padding: 40px 36px 92px;
   background:
-    radial-gradient(ellipse 60% 30% at 20% 18%, rgba(214,170,90,.22), transparent 70%),
-    radial-gradient(ellipse 50% 28% at 82% 70%, rgba(214,170,90,.20), transparent 70%),
-    radial-gradient(ellipse at 50% 38%, #fff8e4 0%, #fbecc9 58%, #f2d8a0 100%),
-    repeating-linear-gradient(45deg, rgba(255,255,255,.1) 0, rgba(255,255,255,.1) 1px, transparent 1px, transparent 3px);
-  box-shadow: inset 0 30px 25px -20px rgba(110,64,8,.65), inset 0 -30px 25px -20px rgba(110,64,8,.65);
+    /* speckles + grain + fibres + stains: the parchment texture */
+    ${TEX_SPECK} 0 0 / 300px 300px,
+    ${TEX_GRAIN} 0 0 / 220px 220px,
+    ${TEX_FIBRE} 0 0 / 400px 300px,
+    ${TEX_STAIN} 0 0 / 700px 700px,
+    /* warm light pools */
+    radial-gradient(ellipse 60% 30% at 20% 18%, rgba(214,170,90,.28), transparent 70%),
+    radial-gradient(ellipse 50% 28% at 82% 70%, rgba(214,170,90,.26), transparent 70%),
+    radial-gradient(ellipse 40% 22% at 60% 40%, rgba(255,246,218,.55), transparent 70%),
+    /* base parchment, darker toward the edges */
+    radial-gradient(ellipse at 50% 42%, #fff6dc 0%, #f9e6bb 52%, #ecc98a 100%);
+  box-shadow:
+    inset 0 30px 25px -20px rgba(110,64,8,.65),
+    inset 0 -30px 25px -20px rgba(110,64,8,.65),
+    inset 0 0 70px rgba(150,98,28,.38),
+    inset 0 0 8px rgba(110,64,8,.45);
 }
-@media (min-width: 640px) { .inv-paper { padding: 78px 62px 170px; } }
+@media (min-width: 640px) { .inv-paper { padding: 40px 90px 96px; } }
+@media (min-width: 1024px) { .inv-paper { padding: 42px 150px 100px; } }
 .inv-paper::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .4; mix-blend-mode: multiply;
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .35; mix-blend-mode: multiply;
   background-image: radial-gradient(rgba(138,101,8,.16) 1px, transparent 1px); background-size: 15px 15px;
 }
 .inv-paper::after {
@@ -96,60 +130,52 @@ const INV_CSS = `
 }
 .inv-edge--l { left: 0; } .inv-edge--r { right: 0; }
 
-.inv-floral { position: absolute; width: 112px; height: 112px; pointer-events: none; z-index: 1; opacity: .96; }
-@media (min-width: 640px) { .inv-floral { width: 168px; height: 168px; } }
-.inv-floral--tl { top: 6px; left: 14px; }
-.inv-floral--tr { top: 6px; right: 14px; transform: scaleX(-1); }
-.inv-floral--bl { bottom: 4px; left: 14px; transform: scaleY(-1); }
-.inv-floral--br { bottom: 4px; right: 14px; transform: scale(-1, -1); }
-.inv-lotus { position: absolute; left: 50%; bottom: 10px; width: min(76%, 400px); transform: translateX(-50%); pointer-events: none; z-index: 1; }
+.inv-floral { position: absolute; width: 96px; height: 96px; pointer-events: none; z-index: 1; opacity: .96; }
+@media (min-width: 640px) { .inv-floral { width: 150px; height: 150px; } }
+@media (min-width: 1024px) { .inv-floral { width: 180px; height: 180px; } }
+.inv-floral--tl { top: 4px; left: 14px; }
+.inv-floral--tr { top: 4px; right: 14px; transform: scaleX(-1); }
+.inv-floral--bl { bottom: 2px; left: 14px; transform: scaleY(-1); }
+.inv-floral--br { bottom: 2px; right: 14px; transform: scale(-1, -1); }
+.inv-lotus { position: absolute; left: 50%; bottom: 6px; width: min(44%, 290px); transform: translateX(-50%); pointer-events: none; z-index: 1; }
 
-.inv-halo { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%); width: min(110%, 520px); color: var(--inv-gold); opacity: .14; pointer-events: none; }
-.inv-content { position: relative; z-index: 2; container-type: inline-size; }
+.inv-halo { position: absolute; left: 50%; top: 28%; transform: translate(-50%, -50%); width: min(100%, 460px); color: var(--inv-gold); opacity: .14; pointer-events: none; }
+/* Content stays a readable column while the scroll itself is wider */
+.inv-content { position: relative; z-index: 2; container-type: inline-size; max-width: 880px; margin-inline: auto; }
 
 /* ---------------- Typography ---------------- */
 .inv-balance { text-wrap: balance; }
-.inv-bless { font-size: clamp(1.7rem, 8.6cqw, 2.5rem); white-space: nowrap; }
+.inv-bless { font-size: clamp(1.6rem, 8cqw, 2.3rem); white-space: nowrap; }
 .inv-shloka {
   font-family: "Noto Serif Devanagari", serif; font-weight: 600; color: var(--inv-terra);
-  font-size: clamp(1rem, 4.2vw, 1.3rem); line-height: 1.7; white-space: pre-line; text-wrap: balance;
+  font-size: clamp(.95rem, 4vw, 1.2rem); line-height: 1.5; white-space: pre-line; text-wrap: balance;
 }
 .inv-parents {
   display: flex; flex-direction: column; align-items: center; gap: 0; margin: 0;
   font-family: "Cormorant Garamond", serif; font-weight: 700; color: var(--inv-maroon);
-  font-size: clamp(1.2rem, 6.2cqw, 1.7rem); line-height: 1.12; letter-spacing: .01em;
+  font-size: clamp(1.15rem, 5.8cqw, 1.6rem); line-height: 1.1; letter-spacing: .01em;
 }
-.inv-amp { font-family: "Great Vibes", cursive; font-style: normal; font-weight: 400; color: var(--inv-gold-deep); font-size: 1.5em; line-height: 1; margin: 5px 0 -5px; }
+.inv-amp { font-family: "Great Vibes", cursive; font-style: normal; font-weight: 400; color: var(--inv-gold-deep); font-size: 1.4em; line-height: 1; margin: 3px 0 -3px; }
 .inv-foil {
   display: block; font-family: "Playfair Display", serif; font-weight: 700; text-wrap: balance; overflow-wrap: anywhere;
-  font-size: clamp(1.65rem, 10.6cqw, 3.1rem); line-height: 1.14; padding: 2px 0; white-space: nowrap;
+  font-size: clamp(1.6rem, 10cqw, 2.9rem); line-height: 1.1; padding: 1px 0; white-space: nowrap;
   background-image: linear-gradient(100deg, #6b1f33 0%, #8b3a4b 25%, #b8860b 45%, #e0b84f 52%, #b8860b 60%, #8b3a4b 80%, #6b1f33 100%);
   background-size: 220% 100%; -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent; color: transparent;
   animation: inv-shine 7s ease-in-out infinite; filter: drop-shadow(0 2px 0 rgba(255,253,248,.6));
 }
 @keyframes inv-shine { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.inv-names { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 0; margin: 0; }
+.inv-names .inv-foil { display: inline-block; }
+.inv-weds { display: block; line-height: 1; }
+@container (min-width: 740px) {
+  .inv-names { flex-direction: row; flex-wrap: wrap; column-gap: 22px; }
+  .inv-names .inv-foil { font-size: 2.35rem; }
+  .inv-weds { font-size: 2.6rem; }
+  .inv-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; align-items: start; }
+}
 .inv-label { font-family: "Poppins", sans-serif; font-size: 10.5px; letter-spacing: .3em; text-transform: uppercase; color: var(--inv-gold-deep); font-weight: 500; }
 
-.inv-info { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; text-align: left; }
-.inv-info li {
-  display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 14px;
-  background: rgba(255,253,248,.72); border: 1px solid rgba(201,144,42,.8); box-shadow: 0 8px 18px -12px rgba(70,20,25,.55);
-}
-.inv-info-ico { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; color: var(--inv-ivory); background: linear-gradient(135deg, var(--inv-maroon-mid), var(--inv-maroon)); border: 1.5px solid var(--inv-gold); }
-.inv-info-val { display: block; font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: 1.3rem; line-height: 1.15; color: var(--inv-maroon); }
-
-.inv-events { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.inv-event-chip { display: inline-flex; flex-direction: column; align-items: center; padding: 7px 14px; border-radius: 12px; background: rgba(255,253,248,.75); border: 1px solid rgba(201,144,42,.75); }
-
-.inv-chip {
-  display: inline-flex; align-items: center; gap: 8px; padding: 11px 26px; border-radius: 999px;
-  color: var(--inv-ivory); background: linear-gradient(135deg, var(--inv-maroon-mid), var(--inv-maroon));
-  border: 1.5px solid var(--inv-gold); box-shadow: 0 10px 24px -12px rgba(114,16,34,.6);
-  transition: transform 250ms ease, filter 250ms ease;
-}
-.inv-chip:hover { transform: translateY(-2px); filter: brightness(1.08); }
-.inv-chip:focus-visible { outline: 2px solid var(--inv-gold); outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .inv-foil { animation: none; } }
 `;
 
@@ -194,18 +220,6 @@ export function Invitation() {
   const bottomRollRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
 
-  const target =
-    (weddingData as { weddingDate?: string }).weddingDate ?? "2027-02-15T19:00:00+05:30";
-
-  const when = useMemo(() => {
-    const d = new Date(target);
-    const tz = { timeZone: "Asia/Kolkata" } as const;
-    return {
-      date: d.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", ...tz }),
-      time: d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true, ...tz }).toUpperCase(),
-    };
-  }, [target]);
-
   useEffect(() => {
     if (reducedMotion || !rootRef.current || !paperRef.current || !bottomRollRef.current) return;
     const paper = paperRef.current;
@@ -235,7 +249,7 @@ export function Invitation() {
       );
 
       /* 3) Line-by-line reveal */
-      gsap.set(".inv-reveal", { y: 24, opacity: 0 });
+      gsap.set(".inv-reveal", { y: 20, opacity: 0 });
       ScrollTrigger.batch(".inv-reveal", {
         start: "top 90%",
         once: true,
@@ -246,13 +260,11 @@ export function Invitation() {
     return () => ctx.revert();
   }, [reducedMotion]);
 
-  const events = weddingData.events ?? [];
-
   return (
     <section
       ref={rootRef}
       id="invitation"
-      className="inv-root max-w-2xl mx-auto mt-0 mb-16 sm:mb-24"
+      className="inv-root max-w-6xl mx-auto mt-0 mb-10 sm:mb-14"
       aria-labelledby="invitation-heading"
     >
       <style>{INV_CSS}</style>
@@ -274,70 +286,46 @@ export function Invitation() {
 
             <div className="inv-content">
               <div className="inv-emblem flex justify-center will-change-transform">
-                <GaneshaOrnament className="w-32 h-32 sm:w-40 sm:h-40 text-[color:var(--inv-maroon)]" />
+                <GaneshaOrnament className="w-16 h-16 sm:w-24 sm:h-24 text-[color:var(--inv-maroon)]" />
               </div>
 
-              <p className="inv-reveal inv-shloka mt-3" lang="sa">
+              <p className="inv-reveal inv-shloka mt-2" lang="sa">
                 {weddingData.shloka}
               </p>
 
               <div className="inv-reveal">
-                <OrnamentalDivider className="mx-auto my-4 text-[color:var(--inv-gold)]" />
+                <OrnamentalDivider className="mx-auto my-1.5 text-[color:var(--inv-gold)]" />
               </div>
 
               <p className="inv-reveal inv-script inv-bless text-[color:var(--inv-rose)] leading-none">
                 With Divine Blessings
               </p>
-              <p className="inv-reveal inv-label mt-3 inv-balance">With the blessings of our ancestors and family</p>
+              <p className="inv-reveal inv-label mt-1.5 inv-balance">With the blessings of our ancestors and family</p>
 
-              <div className="inv-reveal mt-4">
+              <div className="inv-reveal mt-3">
                 <Parents text={weddingData.couple.groom.parents} />
               </div>
 
-              <p className="inv-reveal inv-disp italic mt-4 max-w-md mx-auto text-lg sm:text-xl text-[color:var(--inv-muted)] leading-snug inv-balance">
-                cordially request the honour of your presence at the wedding celebration of our beloved son
-              </p>
-
-              <h2 id="invitation-heading" className="py-4 sm:py-5 m-0">
+              
+              <h2 id="invitation-heading" className="inv-names">
                 <span className="inv-reveal inv-foil">{weddingData.couple.groom.name}</span>
-                <span className="inv-reveal inv-script block my-0.5 text-4xl sm:text-5xl text-[color:var(--inv-rose)]">weds</span>
+                <span className="inv-reveal inv-script inv-weds text-3xl sm:text-4xl text-[color:var(--inv-rose)]">weds</span>
                 <span className="inv-reveal inv-foil">{weddingData.couple.bride.name}</span>
               </h2>
 
               <p className="inv-reveal inv-label">Daughter of</p>
-              <div className="inv-reveal mt-2">
+              <div className="inv-reveal mt-1.5">
                 <Parents text={weddingData.couple.bride.parents} />
               </div>
 
               <div className="inv-reveal">
-                <OrnamentalDivider className="mx-auto my-6 text-[color:var(--inv-gold)]" />
+                <OrnamentalDivider className="mx-auto my-2 text-[color:var(--inv-gold)]" />
               </div>
 
-              <p className="inv-reveal inv-script text-3xl sm:text-4xl text-[color:var(--inv-rose)] leading-none">Join us on</p>
-              <ul className="inv-reveal inv-info mt-5">
-                <li>
-                  <span className="inv-info-ico"><Calendar className="w-5 h-5" aria-hidden="true" /></span>
-                  <span><span className="inv-label">Date</span><span className="inv-info-val">{when.date}</span></span>
-                </li>
-                <li>
-                  <span className="inv-info-ico"><Clock className="w-5 h-5" aria-hidden="true" /></span>
-                  <span><span className="inv-label">Time</span><span className="inv-info-val">{when.time} onwards</span></span>
-                </li>
-                <li>
-                  <span className="inv-info-ico"><MapPin className="w-5 h-5" aria-hidden="true" /></span>
-                  <span><span className="inv-label">Venue</span><span className="inv-info-val">{weddingData.venue}</span></span>
-                </li>
-              </ul>
+              
 
-
-
-              <p className="inv-reveal inv-disp italic mt-7 max-w-sm mx-auto text-lg sm:text-xl text-[color:var(--inv-muted)] leading-snug inv-balance">
-                Your presence and blessings will make our celebration complete.
-              </p>
-
-
-              <div className="inv-reveal mt-7">
-                <span className="inv-script text-3xl text-[color:var(--inv-gold-deep)]">{weddingData.hashtag}</span>
+              <div className="inv-reveal mt-3">
+                <span className="inv-script text-2xl sm:text-3xl text-[color:var(--inv-gold-deep)]">{weddingData.hashtag}</span>
               </div>
             </div>
           </div>
@@ -347,4 +335,4 @@ export function Invitation() {
       </div>
     </section>
   );
-}
+}   
