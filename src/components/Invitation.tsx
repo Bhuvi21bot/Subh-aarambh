@@ -252,7 +252,7 @@ export function Invitation() {
     <section
       ref={rootRef}
       id="invitation"
-      className="inv-root max-w-2xl mx-auto my-16 sm:my-24"
+      className="inv-root max-w-2xl mx-auto mt-0 mb-16 sm:mb-24"
       aria-labelledby="invitation-heading"
     >
       <style>{INV_CSS}</style>

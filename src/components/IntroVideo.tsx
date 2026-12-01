@@ -12,27 +12,23 @@ export function IntroVideo({ onComplete }: IntroVideoProps) {
   const [isExiting, setIsExiting] = useState(false);
   const reducedMotion = useReducedMotion();
 
-  // Lock body scroll while intro video is active
+  // Lock scroll on both html and body while the intro is active
   useEffect(() => {
-    const prevOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
 
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
     };
   }, []);
 
   const finishIntro = () => {
     if (isExiting) return;
-    // Restore body scroll before exiting
-    document.body.style.overflow = '';
+    document.documentElement.style.overflow = "";
+    document.body.style.overflow = "";
     setIsExiting(true);
-    setTimeout(
-      () => {
-        onComplete();
-      },
-      reducedMotion ? 150 : 700,
-    );
+    setTimeout(() => onComplete(), reducedMotion ? 150 : 700);
   };
 
   const handleTapToReveal = () => {
@@ -63,18 +59,22 @@ export function IntroVideo({ onComplete }: IntroVideoProps) {
       aria-label={isPlaying ? "Wedding invitation intro video" : "Tap to reveal wedding invitation"}
       onClick={!isPlaying ? handleTapToReveal : undefined}
       onKeyDown={!isPlaying ? handleKeyDown : undefined}
-      className={`fixed inset-0 z-[90] w-screen h-screen overflow-hidden bg-transparent transition-all duration-700 ease-out ${
+      className={`fixed inset-0 z-[90] h-[100dvh] w-full overflow-hidden bg-black transition-all duration-700 ease-out ${
         !isPlaying ? "cursor-pointer" : ""
       } ${isExiting ? "opacity-0 scale-105 pointer-events-none" : "opacity-100 scale-100"}`}
     >
       <video
         ref={videoRef}
-        src="/videos/intro-video.mp4"
         playsInline
         preload="auto"
         onEnded={finishIntro}
-        className="w-full h-full object-contain object-center"
-      />
+        onError={finishIntro}
+        className="absolute inset-0 h-full w-full object-cover object-center"
+      >
+        {/* Optional portrait version for phones (recommended) */}
+        <source src="/videos/intro-mobile.mp4" media="(max-width: 639px)" type="video/mp4" />
+        <source src="/videos/intro-video.mp4" type="video/mp4" />
+      </video>
     </div>
   );
 }
