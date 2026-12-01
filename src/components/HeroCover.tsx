@@ -24,6 +24,10 @@ const HERO_CSS = `
 @media (prefers-reduced-motion: reduce) {.hero-royal-name {animation:none;-webkit-text-fill-color:#fffdf8;color:#fffdf8;}}
 `;
 
+/**
+ * Full-screen HeroCover: video fills the screen (object-cover), couple names float
+ * over the sky area, and a button scrolls down to the invitation.
+ */
 export function HeroCover() {
   const scrollToInvitation = () => {
     document.getElementById("invitation")?.scrollIntoView({ behavior: "smooth" });
@@ -34,14 +38,17 @@ export function HeroCover() {
       <style>{HERO_CSS}</style>
 
       <video
-        src="/videos/hero-video.mp4"
         autoPlay
         muted
         loop
         playsInline
         preload="auto"
         className="absolute inset-0 h-full w-full object-cover object-[50%_70%] sm:object-center"
-      />
+      >
+        {/* Optional portrait version for phones: remove this line if you don't have the file */}
+        <source src="/videos/hero-mobile.mp4" media="(max-width: 639px)" type="video/mp4" />
+        <source src="/videos/hero-video.mp4" type="video/mp4" />
+      </video>
 
       <div
         className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/40"

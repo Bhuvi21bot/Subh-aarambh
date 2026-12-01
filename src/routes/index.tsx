@@ -32,6 +32,11 @@ export const Route = createFileRoute("/")({
       { name: "twitter:description", content: DESCRIPTION },
       { name: "theme-color", content: "#6B1F33" },
       { name: "color-scheme", content: "light" },
+      // viewport-fit=cover lets the hero fill the whole phone screen
+      {
+        name: "viewport",
+        content: "width=device-width, initial-scale=1, viewport-fit=cover",
+      },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -166,12 +171,39 @@ function InvitationPage() {
   const [loadingComplete, setLoadingComplete] = useState(false);
   const [introComplete, setIntroComplete] = useState(false);
 
+  const ready = loadingComplete && introComplete;
+
   // Smooth scroll via Lenis synced with GSAP
-  useLenis(loadingComplete && introComplete);
+  useLenis(ready);
+
+  // SAFETY NET: once loader + intro are both finished, force-release every
+  // scroll lock. Loader / IntroVideo cleanups can race each other and leave
+  // `overflow: hidden` on <html>/<body>, which freezes scrolling on phones.
+  useEffect(() => {
+    if (!ready) return;
+    const unlock = () => {
+      const html = document.documentElement;
+      const body = document.body;
+      html.style.overflow = "";
+      body.style.overflow = "";
+      html.style.position = "";
+      body.style.position = "";
+      html.style.height = "";
+      body.style.height = "";
+      html.style.touchAction = "";
+      body.style.touchAction = "";
+    };
+    unlock();
+    // run once more after the exit animation / any late cleanups
+    const t = window.setTimeout(unlock, 900);
+    return () => window.clearTimeout(t);
+  }, [ready]);
 
   return (
-    // `isolate` makes a stacking context so the petal layer (z-0) sits BEHIND <main> (z-10)
-    <div className="invite-page pg-shell relative isolate selection:bg-champagne selection:text-maroon overflow-y-auto" >
+    // `isolate` makes a stacking context so the petal layer (z-0) sits BEHIND <main> (z-10).
+    // NOTE: no `overflow-y-auto` here. It turned this wrapper into its own scroll
+    // container, so the phone's page scroll (and Lenis) had nothing to scroll.
+    <div className="invite-page pg-shell relative isolate selection:bg-champagne selection:text-maroon">
       <style>{PAGE_CSS}</style>
 
       <a href="#invitation" className="skip-link">
