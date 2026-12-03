@@ -176,7 +176,17 @@ function InvitationPage() {
     if ("scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
     }
-    window.scrollTo(0, 0);
+    if (window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    const resetScroll = () => window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    resetScroll();
+    window.addEventListener("load", resetScroll);
+    window.addEventListener("pageshow", resetScroll);
+    return () => {
+      window.removeEventListener("load", resetScroll);
+      window.removeEventListener("pageshow", resetScroll);
+    };
   }, []);
 
   const ready = loadingComplete && introComplete;
@@ -202,6 +212,7 @@ function InvitationPage() {
       body.style.touchAction = "";
     };
     unlock();
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     // run once more after the exit animation / any late cleanups
     const t = window.setTimeout(unlock, 900);
     return () => window.clearTimeout(t);
