@@ -65,16 +65,13 @@ export function IntroVideo({ onComplete }: IntroVideoProps) {
     >
       <video
         ref={videoRef}
+        src="/videos/intro-video.mp4"
+        muted
         playsInline
         preload="auto"
         onEnded={finishIntro}
-        onError={finishIntro}
         className="absolute inset-0 h-full w-full object-cover object-center"
-      >
-        {/* Optional portrait version for phones: remove this line if you don't have the file */}
-        <source src="/videos/intro-mobile.mp4" media="(max-width: 639px)" type="video/mp4" />
-        <source src="/videos/intro-video.mp4" type="video/mp4" />
-      </video>
+      />
     </div>
   );
 }

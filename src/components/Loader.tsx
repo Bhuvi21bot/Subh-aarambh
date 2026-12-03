@@ -10,7 +10,7 @@ const LOADER_CSS = `
   --ld-ivory: #fffdf8; --ld-blush: #f8e3e0; --ld-champagne: #f3e2c3;
   --ld-maroon: #6b1f33; --ld-maroon-mid: #8b3a4b; --ld-rose: #a63f5a;
   --ld-gold: #c9a24a; --ld-gold-deep: #8a6508;
-  position: fixed; inset: 0; z-index: 60;
+  position: fixed; inset: 0; z-index: 100;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding: 24px; text-align: center; overflow: hidden;
   color: var(--ld-maroon);
