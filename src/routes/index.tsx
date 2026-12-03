@@ -171,6 +171,14 @@ function InvitationPage() {
   const [loadingComplete, setLoadingComplete] = useState(false);
   const [introComplete, setIntroComplete] = useState(false);
 
+  // Always start from the top (hero page + card opening video) on reload/revisit
+  useEffect(() => {
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+    window.scrollTo(0, 0);
+  }, []);
+
   const ready = loadingComplete && introComplete;
 
   // Smooth scroll via Lenis synced with GSAP
