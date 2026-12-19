@@ -16,8 +16,8 @@ import { Petals } from "@/components/Petals";
 import { MusicToggle } from "@/components/MusicToggle";
 import { useLenis } from "@/hooks/useLenis";
 
-const TITLE = `Shubh Aarambh | ${weddingData.couple.groom.name} & ${weddingData.couple.bride.name}`;
-const DESCRIPTION = `Join ${weddingData.couple.groom.name} and ${weddingData.couple.bride.name} for a royal Indian wedding celebration at ${weddingData.venue}.`;
+const TITLE = `Shubh Aarambh | ${weddingData.couple.bride.name} & ${weddingData.couple.groom.name}`;
+const DESCRIPTION = `Join ${weddingData.couple.bride.name} and ${weddingData.couple.groom.name} for a royal Indian wedding celebration at ${weddingData.venue}.`;
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -141,8 +141,8 @@ function BlessingBand() {
       <span>Shubh Aarambh</span>
       <b>✦</b>
       <span>
-        {weddingData.couple.groom.name.split(" ")[0]} &amp;{" "}
-        {weddingData.couple.bride.name.split(" ")[0]}
+        {weddingData.couple.bride.name.split(" ")[0]} &amp;{" "}
+        {weddingData.couple.groom.name.split(" ")[0]}
       </span>
       <b>✦</b>
       <span>{weddingData.hashtag}</span>

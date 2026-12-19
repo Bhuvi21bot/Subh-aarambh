@@ -40,10 +40,12 @@ export interface GalleryItem {
 
 export const weddingData = {
   hashtag: "#ForeverTogether",
+  familyClosing: "With blessings and love from both families.",
   couple: {
     groom: {
       name: "Ramakant Lavanya",
       role: "The Groom",
+      relation: "Son of",
       parents: "Mr. Dharmesh Kumar & Mrs. Seema Parashar",
       photo: groomPhoto, // REPLACE_ME: Replace with actual groom photo
     },
@@ -150,22 +152,22 @@ export const weddingData = {
   gallery: [
     {
       src: gallery1, // REPLACE_ME
-      alt: "Ramakant  and Diksha celebrating together",
+      alt: "Diksha and Ramakant celebrating together",
       caption: "Moments of pure laughter and joy.",
     },
     {
       src: gallery2, // REPLACE_ME
-      alt: "Ramakant  and Diksha walking beneath palace arches",
+      alt: "Diksha and Ramakant walking beneath palace arches",
       caption: "Under the timeless arches of Suryagarh.",
     },
     {
       src: gallery3, // REPLACE_ME
-      alt: "A tender moment between Ramakant and Diksha ",
+      alt: "A tender moment between Diksha and Ramakant",
       caption: "A promise of forever in every glance.",
     },
     {
       src: gallery4, // REPLACE_ME
-      alt: "Ramakant and Diksha sharing a joyful embrace",
+      alt: "Diksha and Ramakant sharing a joyful embrace",
       caption: "Wrapped in celebration and warmth.",
     },
     {
@@ -175,7 +177,7 @@ export const weddingData = {
     },
     {
       src: gallery6, // REPLACE_ME
-      alt: "Ramakant and Diksha beneath the evening lights",
+      alt: "Diksha and Ramakant beneath the evening lights",
       caption: "Golden hours turning into sparkling nights.",
     },
   ] as GalleryItem[],

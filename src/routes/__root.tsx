@@ -1,3 +1,4 @@
+import { weddingData } from "@/data/weddingData";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -83,13 +84,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Shubh Aarambh | Wedding Invitation" },
       {
         name: "description",
-        content: "The wedding invitation of Ramakant Lavanya and Diksha Parashar.",
+        content: `The wedding invitation of ${weddingData.couple.bride.name} and ${weddingData.couple.groom.name}.`,
       },
       { name: "author", content: "Shubh Aarambh" },
       { property: "og:title", content: "Shubh Aarambh | Wedding Invitation" },
       {
         property: "og:description",
-        content: "The wedding invitation of Ramakant Lavanya and Diksha Parashar.",
+        content: `The wedding invitation of ${weddingData.couple.bride.name} and ${weddingData.couple.groom.name}.`,
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
