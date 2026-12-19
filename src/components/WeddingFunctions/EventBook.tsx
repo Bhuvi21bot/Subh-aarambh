@@ -292,7 +292,7 @@ export function EventBook() {
           <h3 className="eb2-cover-title eb2-gold">Wedding<br />Functions</h3>
           <p className="eb2-cover-sub">Celebration Schedule</p>
           <p className="eb2-cover-names">
-            {weddingData.couple.groom.name.split(" ")[0]} &amp; {weddingData.couple.bride.name.split(" ")[0]}
+            {weddingData.couple.bride.name.split(" ")[0]} &amp; {weddingData.couple.groom.name.split(" ")[0]}
           </p>
           <p className="eb2-cover-hint">Tap or swipe to open →</p>
         </div>
@@ -408,7 +408,7 @@ export function EventBook() {
         <CoverCorner className="eb2-cc eb2-cc--bl" /><CoverCorner className="eb2-cc eb2-cc--br" />
         <div className="eb2-cover-in">
           <div className="eb2-medal"><span className="eb2-script eb2-gold" style={{ fontSize: "10cqw", lineHeight: 1 }}>
-            {weddingData.couple.groom.name[0]}&amp;{weddingData.couple.bride.name[0]}
+            {weddingData.couple.bride.name[0]}&amp;{weddingData.couple.groom.name[0]}
           </span></div>
           <h3 className="eb2-cover-title eb2-gold" style={{ fontSize: "max(calc(34px * var(--f)), 15cqw)" }}>Thank You</h3>
           <p className="eb2-cover-sub">for celebrating with us</p>
