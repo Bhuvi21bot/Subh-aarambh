@@ -96,8 +96,8 @@ const MC_CSS = `
 
 .mc-link { display: none; }
 @media (min-width: 768px) {
-  .mc-link { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
-  .mc-link-line { width: 1px; height: 90px; background: linear-gradient(180deg, transparent, var(--mc-gold), transparent); }
+  .mc-link { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 10px; }
+  .mc-link-line { width: 90px; height: 1px; background: linear-gradient(90deg, transparent, var(--mc-gold), transparent); }
   .mc-link-heart { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 999px; color: var(--mc-ivory);
     background: linear-gradient(135deg, var(--mc-maroon-mid), var(--mc-maroon)); border: 1.5px solid var(--mc-gold);
     box-shadow: 0 10px 24px -12px rgba(114,16,34,.6); animation: mc-beat 2.2s ease-in-out infinite; }
@@ -198,8 +198,8 @@ export function MeetCouple() {
       </p>
       <p className="mc-script text-3xl text-[color:var(--mc-gold-deep)] mb-10">{weddingData.hashtag}</p>
 
-      <div className="relative grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-8 md:gap-6 max-w-4xl mx-auto items-center">
-        <PersonCard person={groom} defaults={DEFAULTS.groom} />
+      <div className="relative grid grid-cols-1 gap-8 md:gap-6 max-w-md mx-auto items-center">
+        <PersonCard person={bride} defaults={DEFAULTS.bride} />
 
         <div className="mc-link" aria-hidden="true">
           <span className="mc-link-line" />
@@ -207,7 +207,7 @@ export function MeetCouple() {
           <span className="mc-link-line" />
         </div>
 
-        <PersonCard person={bride} defaults={DEFAULTS.bride} />
+        <PersonCard person={groom} defaults={DEFAULTS.groom} />
       </div>
 
       <OrnamentalDivider className="mx-auto my-10 text-[color:var(--mc-gold)]" />

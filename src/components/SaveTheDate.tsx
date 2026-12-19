@@ -208,7 +208,7 @@ export function SaveTheDate() {
         .toUpperCase(),
       calendar:
         "https://calendar.google.com/calendar/render?action=TEMPLATE" +
-        `&text=${encodeURIComponent(`${weddingData.couple.groom.name} & ${weddingData.couple.bride.name} Wedding`)}` +
+        `&text=${encodeURIComponent(`${weddingData.couple.bride.name} & ${weddingData.couple.groom.name} Wedding`)}` +
         `&details=${encodeURIComponent("Join us to celebrate our wedding. #ForeverTogether")}` +
         `&location=${encodeURIComponent(weddingData.venue)}` +
         `&dates=${fmt(d)}/${fmt(end)}`,
