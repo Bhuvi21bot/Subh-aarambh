@@ -303,19 +303,19 @@ export function Invitation() {
               <p className="inv-reveal inv-label mt-1.5 inv-balance">With the blessings of our ancestors and family</p>
 
               <div className="inv-reveal mt-3">
-                <Parents text={weddingData.couple.groom.parents} />
+                <Parents text={weddingData.couple.bride.parents} />
               </div>
 
               
               <h2 id="invitation-heading" className="inv-names">
-                <span className="inv-reveal inv-foil">{weddingData.couple.groom.name}</span>
-                <span className="inv-reveal inv-script inv-weds text-3xl sm:text-4xl text-[color:var(--inv-rose)]">weds</span>
                 <span className="inv-reveal inv-foil">{weddingData.couple.bride.name}</span>
+                <span className="inv-reveal inv-script inv-weds text-3xl sm:text-4xl text-[color:var(--inv-rose)]">weds</span>
+                <span className="inv-reveal inv-foil">{weddingData.couple.groom.name}</span>
               </h2>
 
-              <p className="inv-reveal inv-label">Daughter of</p>
+              <p className="inv-reveal inv-label">{weddingData.couple.groom.relation}</p>
               <div className="inv-reveal mt-1.5">
-                <Parents text={weddingData.couple.bride.parents} />
+                <Parents text={weddingData.couple.groom.parents} />
               </div>
 
               <div className="inv-reveal">

@@ -215,7 +215,7 @@ export function Loader({ onComplete }: LoaderProps) {
         className="ld-script relative text-3xl sm:text-4xl mt-1"
         style={{ color: "var(--ld-rose)" }}
       >
-        {groomFirst} <span style={{ color: "var(--ld-gold-deep)" }}>&amp;</span> {brideFirst}
+        {brideFirst} <span style={{ color: "var(--ld-gold-deep)" }}>&amp;</span> {groomFirst}
       </p>
 
       <p
