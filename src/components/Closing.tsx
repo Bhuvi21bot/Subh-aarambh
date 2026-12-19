@@ -24,7 +24,11 @@ export function Closing() {
           D &amp; R
         </p>
         <p className="font-display text-xl sm:text-2xl text-text font-medium mt-1">
-          {weddingData.couple.groom.name} &amp; {weddingData.couple.bride.name}
+          {weddingData.couple.bride.name}
+          <br />
+          &amp;
+          <br />
+          {weddingData.couple.groom.name}
         </p>
       </div>
 
@@ -42,7 +46,7 @@ export function Closing() {
       </p>
 
       <div className="mt-12 pt-6 border-t border-border/40 text-[11px] text-text-muted font-body">
-        <p>With blessings &amp; love from the Sharma families.</p>
+        <p>{weddingData.familyClosing}</p>
       </div>
     </footer>
   );

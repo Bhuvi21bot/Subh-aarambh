@@ -133,9 +133,9 @@ export function HeroCover() {
           The Wedding Invitation Of
         </p>
         <h1 className="hero-royal-name hero-royal-script text-5xl sm:text-6xl md:text-7xl lg:text-8xl leading-[1.15] px-2 max-w-full">
-          {weddingData.couple.groom.name}
-          <span className="block text-3xl sm:text-4xl md:text-5xl my-1 sm:my-2">&amp;</span>
           {weddingData.couple.bride.name}
+          <span className="block text-3xl sm:text-4xl md:text-5xl my-1 sm:my-2">&amp;</span>
+          {weddingData.couple.groom.name}
         </h1>
       </div>
 
